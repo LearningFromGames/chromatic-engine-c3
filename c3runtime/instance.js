@@ -1,46 +1,39 @@
-
-const C3 = globalThis.C3;
-
-C3.Plugins.MyCompany_SingleGlobal.Instance = class SingleGlobalInstance extends globalThis.ISDKInstanceBase
+"use strict";
 {
-	constructor()
+	const C3 = globalThis.C3;
+	C3.Plugins.ChromaticV20_ChromaticEngine.Instance = class ChromaticEngineInstance extends C3.SDKInstanceBase
 	{
-		super();
-		
-		// Initialise object properties
-		this._testProperty = 0;
-		
-		const properties = this._getInitProperties();
-		if (properties)		// note properties may be null in some cases
+		constructor(inst, properties)
 		{
-			this._testProperty = properties[0];
+			super(inst);
+
+			this._testProperty = 0;
+			if (properties)
+			{
+				this._testProperty = properties[0];
+			}
 		}
-	}
-	
-	_release()
-	{
-		super._release();
-	}
+		
+		Release()
+		{
+			super.Release();
+		}
 
-	_setTestProperty(n)
-	{
-		this._testProperty = n;
-	}
-
-	_getTestProperty()
-	{
-		return this._testProperty;
-	}
-	
-	_saveToJson()
-	{
-		return {
-			// data to be saved for savegames
-		};
-	}
-	
-	_loadFromJson(o)
-	{
-		// load state for savegames
-	}
-};
+		GetTestProperty()
+		{
+			return this._testProperty;
+		}
+		
+		SaveToJson()
+		{
+			return {
+				"testProperty": this._testProperty
+			};
+		}
+		
+		LoadFromJson(o)
+		{
+			this._testProperty = o["testProperty"];
+		}
+	};
+}

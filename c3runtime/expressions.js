@@ -1,10 +1,10 @@
-
-const C3 = globalThis.C3;
-
-C3.Plugins.MyCompany_SingleGlobal.Exps =
+"use strict";
 {
-	Double(number)
-	{
-		return number * 2;
-	}
-};
+	const C3 = globalThis.C3;
+	C3.Plugins.ChromaticV20_ChromaticEngine.Exps = {
+		Double(number)
+		{
+			return number * 2;
+		}
+	};
+}

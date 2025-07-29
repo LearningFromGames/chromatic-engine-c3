@@ -1,14 +1,20 @@
-
-const C3 = globalThis.C3;
-
-C3.Plugins.MyCompany_SingleGlobal.Type = class SingleGlobalType extends globalThis.ISDKObjectTypeBase
+"use strict";
 {
-	constructor()
+	const C3 = globalThis.C3;
+	C3.Plugins.ChromaticV20_ChromaticEngine.Type = class ChromaticEngineType extends C3.SDKTypeBase
 	{
-		super();
-	}
-	
-	_onCreate()
-	{
-	}
-};
+		constructor(objectClass)
+		{
+			super(objectClass);
+		}
+		
+		Release()
+		{
+			super.Release();
+		}
+		
+		OnCreate()
+		{
+		}
+	};
+}

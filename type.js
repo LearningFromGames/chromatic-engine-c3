@@ -1,12 +1,13 @@
-
-const SDK = globalThis.SDK;
-
-const PLUGIN_CLASS = SDK.Plugins.MyCompany_SingleGlobal;
-
-PLUGIN_CLASS.Type = class MyCustomPluginType extends SDK.ITypeBase
+"use strict";
 {
-	constructor(sdkPlugin, iObjectType)
+	const SDK = globalThis.SDK;
+	const PLUGIN_CLASS = SDK.Plugins.ChromaticV20_ChromaticEngine;
+
+	PLUGIN_CLASS.Type = class ChromaticEngineType extends SDK.ITypeBase
 	{
-		super(sdkPlugin, iObjectType);
-	}
-};
+		constructor(sdkPlugin, iObjectType)
+		{
+			super(sdkPlugin, iObjectType);
+		}
+	};
+}

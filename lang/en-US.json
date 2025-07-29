@@ -2,12 +2,12 @@
 	"$schema": "../../plugin.lang.schema.json",
 
 	"languageTag": "en-US",
-	"fileDescription": "Strings for MyCustomPlugin.",
+	"fileDescription": "Strings for Chromatic Engine.",
 	"text": {
 		"plugins": {
-			"mycompany_singleglobal": {
-				"name": "MyCustomPlugin",
-				"description": "An example third-party plugin.",
+			"chromaticv20_chromaticengine": {
+				"name": "Chromatic Engine",
+				"description": "The core engine for The Chromatic Lands.",
 				"help-url": "https://www.construct.net",
 				"properties": {
 					"test-property": {
