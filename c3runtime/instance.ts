@@ -47,6 +47,6 @@ class SingleGlobalInstance extends globalThis.ISDKInstanceBase
 	}
 };
 
-C3.Plugins.MyCompany_SingleGlobal.Instance = SingleGlobalInstance;
+C3.Plugins.ChromaticLands_Engine.Instance = SingleGlobalInstance;
 
 export type { SingleGlobalInstance as SDKInstanceClass };

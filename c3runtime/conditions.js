@@ -1,7 +1,7 @@
 
 const C3 = globalThis.C3;
 
-C3.Plugins.MyCompany_SingleGlobal.Cnds =
+C3.Plugins.ChromaticLands_Engine.Cnds =
 {
 	IsLargeNumber(number)
 	{

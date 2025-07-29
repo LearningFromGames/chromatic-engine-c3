@@ -3,7 +3,7 @@ import type { SDKInstanceClass } from "./instance.ts";
 
 const C3 = globalThis.C3;
 
-C3.Plugins.MyCompany_SingleGlobal.Acts =
+C3.Plugins.ChromaticLands_Engine.Acts =
 {
 	LogToConsole(this: SDKInstanceClass)
 	{

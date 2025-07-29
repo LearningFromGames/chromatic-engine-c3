@@ -9,12 +9,12 @@ const SDK = globalThis.SDK;
 // Only the plugin name is displayed in the editor, so to rename your plugin change the name but NOT the ID.
 // If you want to completely replace a plugin, make it deprecated (it will be hidden but old projects keep working),
 // and create an entirely new plugin with a different plugin ID.
-const PLUGIN_ID = "MyCompany_SingleGlobal";
+const PLUGIN_ID = "ChromaticLands_Engine";
 ////////////////////////////////////////////
 
 const PLUGIN_CATEGORY = "general";
 
-const PLUGIN_CLASS = SDK.Plugins.MyCompany_SingleGlobal = class MyCustomPlugin extends SDK.IPluginBase
+const PLUGIN_CLASS = SDK.Plugins.ChromaticLands_Engine = class MyCustomPlugin extends SDK.IPluginBase
 {
 	constructor()
 	{

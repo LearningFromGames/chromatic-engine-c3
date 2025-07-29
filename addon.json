@@ -12,17 +12,20 @@
     "description": "A comprehensive rhythm game engine for timing, input, and scoring.",
     "editor-scripts": [
         "plugin.js",
-        "c3runtime/plugin.js",
-        "c3runtime/instance.js"
+        "type.js",
+        "instance.js"
     ],
     "file-list": [
         "c3runtime/plugin.js",
         "c3runtime/instance.js",
+        "c3runtime/type.js",
         "c3runtime/main.js",
         "lang/en-US.json",
         "aces.json",
         "addon.json",
         "icon.svg",
-        "plugin.js"
+        "plugin.js",
+        "type.js",
+        "instance.js"
     ]
 }

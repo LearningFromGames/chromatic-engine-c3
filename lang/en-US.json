@@ -1,18 +1,17 @@
 ﻿{
 	"$schema": "../../plugin.lang.schema.json",
-
 	"languageTag": "en-US",
-	"fileDescription": "Strings for MyCustomPlugin.",
+	"fileDescription": "Strings for Chromatic Engine.",
 	"text": {
 		"plugins": {
-			"mycompany_singleglobal": {
-				"name": "MyCustomPlugin",
-				"description": "An example third-party plugin.",
-				"help-url": "https://www.construct.net",
+			"chromaticlands_engine": {
+				"name": "Chromatic Engine",
+				"description": "A comprehensive rhythm game engine for timing, input, and scoring.",
+				"help-url": "https://www.learningfromgames.com/chromaticenginedocs/",
 				"properties": {
 					"test-property": {
 						"name": "Test property",
-						"desc": "A test number property. Displayed by 'Alert' action."
+						"desc": "A test number property."
 					}
 				},
 				"aceCategories": {
