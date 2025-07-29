@@ -1,6 +1,5 @@
 ﻿{
 	"$schema": "../../plugin.lang.schema.json",
-
 	"languageTag": "en-US",
 	"fileDescription": "Strings for Chromatic Engine.",
 	"text": {
@@ -32,10 +31,10 @@
 					}
 				},
 				"actions": {
-					"log-to-console": {
-						"list-name": "Log to console",
-						"display-text": "Log to console",
-						"description": "Log a test message to the console."
+					"chromatic-test": {
+						"list-name": "Chromatic Test",
+						"display-text": "Run Chromatic Test",
+						"description": "Logs a test message to the browser's developer console."
 					}
 				},
 				"expressions": {

@@ -17,8 +17,8 @@
 		],
 		"actions": [
 			{
-				"id": "log-to-console",
-				"scriptName": "LogToConsole",
+				"id": "chromatic-test",
+				"scriptName": "ChromaticTest",
 				"highlight": true
 			}
 		],
