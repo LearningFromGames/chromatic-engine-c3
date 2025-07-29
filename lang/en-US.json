@@ -31,10 +31,10 @@
 					}
 				},
 				"actions": {
-					"chromatic-test": {
-						"list-name": "Chromatic Test",
-						"display-text": "Run Chromatic Test",
-						"description": "Logs a test message to the browser's developer console."
+					"important-message": {
+						"list-name": "Important Message",
+						"display-text": "Hear An Important Message",
+						"description": "Logs an important message to the browser's developer console."
 					}
 				},
 				"expressions": {

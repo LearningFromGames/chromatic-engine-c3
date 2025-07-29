@@ -17,8 +17,8 @@
 		],
 		"actions": [
 			{
-				"id": "chromatic-test",
-				"scriptName": "ChromaticTest",
+				"id": "important-message",
+				"scriptName": "ImportantMessage",
 				"highlight": true
 			}
 		],
