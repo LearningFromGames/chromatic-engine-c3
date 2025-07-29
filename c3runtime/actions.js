@@ -1,7 +1,7 @@
 
 const C3 = globalThis.C3;
 
-C3.Plugins.ChromaticLands_Engine.Acts =
+C3.Plugins.MyCompany_SingleGlobal.Acts =
 {
 	LogToConsole()
 	{

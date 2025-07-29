@@ -1,7 +1,7 @@
 
 const SDK = globalThis.SDK;
 
-const PLUGIN_CLASS = SDK.Plugins.ChromaticLands_Engine;
+const PLUGIN_CLASS = SDK.Plugins.MyCompany_SingleGlobal;
 
 PLUGIN_CLASS.Type = class MyCustomPluginType extends SDK.ITypeBase
 {

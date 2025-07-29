@@ -1,7 +1,7 @@
 
 const C3 = globalThis.C3;
 
-C3.Plugins.ChromaticLands_Engine.Instance = class SingleGlobalInstance extends globalThis.ISDKInstanceBase
+C3.Plugins.MyCompany_SingleGlobal.Instance = class SingleGlobalInstance extends globalThis.ISDKInstanceBase
 {
 	constructor()
 	{
