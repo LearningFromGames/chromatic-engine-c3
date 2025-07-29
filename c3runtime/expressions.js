@@ -12,11 +12,40 @@
 		},
 		GetChartName()
 		{
-			// If the chart exists, return the song name. Otherwise, return an empty string.
 			if (this._chart && this._chart.metadata) {
 				return this._chart.metadata.songName;
 			}
 			return "";
+		},
+		GetArtist()
+		{
+			if (this._chart && this._chart.metadata) {
+				return this._chart.metadata.artist;
+			}
+			return "";
+		},
+		GetDifficulty()
+		{
+			if (this._chart && this._chart.metadata) {
+				return this._chart.metadata.difficulty;
+			}
+			return "";
+		},
+		GetBPM()
+		{
+			// Returns the BPM from the *first* timing point.
+			// We'll handle multiple BPM changes later.
+			if (this._chart && this._chart.timing && this._chart.timing.timingPoints && this._chart.timing.timingPoints.length > 0) {
+				return this._chart.timing.timingPoints[0].bpm;
+			}
+			return 0;
+		},
+		GetTotalNotes()
+		{
+			if (this._chart && this._chart.notes) {
+				return this._chart.notes.length;
+			}
+			return 0;
 		}
 	};
 }

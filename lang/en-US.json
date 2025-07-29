@@ -97,6 +97,22 @@
 					"get-chart-name": {
 						"description": "Returns the song name from the currently loaded chart.",
 						"translated-name": "GetChartName"
+					},
+					"get-artist": {
+						"description": "Returns the artist name from the currently loaded chart.",
+						"translated-name": "GetArtist"
+					},
+					"get-difficulty": {
+						"description": "Returns the difficulty from the currently loaded chart.",
+						"translated-name": "GetDifficulty"
+					},
+					"get-bpm": {
+						"description": "Returns the starting BPM from the currently loaded chart.",
+						"translated-name": "GetBPM"
+					},
+					"get-total-notes": {
+						"description": "Returns the total number of notes in the currently loaded chart.",
+						"translated-name": "GetTotalNotes"
 					}
 				}
 			}

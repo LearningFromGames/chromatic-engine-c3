@@ -92,6 +92,34 @@
 				"highlight": false,
 				"returnType": "string",
 				"params": []
+			},
+			{
+				"id": "get-artist",
+				"expressionName": "GetArtist",
+				"highlight": false,
+				"returnType": "string",
+				"params": []
+			},
+			{
+				"id": "get-difficulty",
+				"expressionName": "GetDifficulty",
+				"highlight": false,
+				"returnType": "string",
+				"params": []
+			},
+			{
+				"id": "get-bpm",
+				"expressionName": "GetBPM",
+				"highlight": false,
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-total-notes",
+				"expressionName": "GetTotalNotes",
+				"highlight": false,
+				"returnType": "number",
+				"params": []
 			}
 		]
 	}
