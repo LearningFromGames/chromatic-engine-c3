@@ -5,7 +5,7 @@
     "type": "plugin",
     "name": "Chromatic Engine",
     "id": "ChromaticLands_Engine",
-    "version": "20.0.0.0",
+    "version": "1.0.0",
     "author": "Jason Berman, Gemini, ChatGPT, Claude",
     "website": "https://www.learningfromgames.com",
     "documentation": "https://www.learningfromgames.com/chromaticenginedocs/",
@@ -16,16 +16,6 @@
         "instance.js"
     ],
     "file-list": [
-        "c3runtime/plugin.js",
-        "c3runtime/instance.js",
-        "c3runtime/type.js",
-        "c3runtime/main.js",
-        "lang/en-US.json",
-        "aces.json",
-        "addon.json",
-        "icon.svg",
-        "plugin.js",
-        "type.js",
-        "instance.js"
+        "c3runtime/main.js"
     ]
 }
