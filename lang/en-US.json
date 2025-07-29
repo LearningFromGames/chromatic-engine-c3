@@ -28,6 +28,11 @@
 								"desc": "Number to test if greater than 100."
 							}
 						}
+					},
+					"is-ready": {
+						"list-name": "Is Ready",
+						"display-text": "Is engine ready",
+						"description": "True if the Chromatic Engine has finished initializing."
 					}
 				},
 				"actions": {
@@ -35,6 +40,17 @@
 						"list-name": "Important Message",
 						"display-text": "Hear An Important Message",
 						"description": "Logs an important message to the browser's developer console."
+					},
+					"load-chart": {
+						"list-name": "Load Chart",
+						"display-text": "Load chart from URL [i]{0}[/i]",
+						"description": "Loads a chart file for gameplay.",
+						"params": {
+							"chart-url": {
+								"name": "Chart URL",
+								"desc": "The URL of the chart JSON file to load."
+							}
+						}
 					}
 				},
 				"expressions": {
@@ -47,6 +63,10 @@
 								"desc": "The number to double."
 							}
 						}
+					},
+					"get-version": {
+						"description": "Returns the current version of the Chromatic Engine plugin.",
+						"translated-name": "GetVersion"
 					}
 				}
 			}

@@ -1,6 +1,5 @@
 ﻿{
 	"$schema": "../aces.schema.json",
-	
 	"custom": {
 		"conditions": [
 			{
@@ -13,6 +12,12 @@
 						"type": "number"
 					}
 				]
+			},
+			{
+				"id": "is-ready",
+				"scriptName": "IsReady",
+				"highlight": false,
+				"params": []
 			}
 		],
 		"actions": [
@@ -20,6 +25,17 @@
 				"id": "important-message",
 				"scriptName": "ImportantMessage",
 				"highlight": true
+			},
+			{
+				"id": "load-chart",
+				"scriptName": "LoadChart",
+				"highlight": true,
+				"params": [
+					{
+						"id": "chart-url",
+						"type": "string"
+					}
+				]
 			}
 		],
 		"expressions": [
@@ -34,6 +50,13 @@
 						"type": "number"
 					}
 				]
+			},
+			{
+				"id": "get-version",
+				"expressionName": "GetVersion",
+				"highlight": true,
+				"returnType": "string",
+				"params": []
 			}
 		]
 	}
