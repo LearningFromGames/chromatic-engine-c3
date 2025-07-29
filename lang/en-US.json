@@ -33,6 +33,28 @@
 						"list-name": "Is Ready",
 						"display-text": "Is engine ready",
 						"description": "True if the Chromatic Engine has finished initializing."
+					},
+					"on-chart-loaded": {
+						"list-name": "On Chart Loaded",
+						"display-text": "On chart [i]{0}[/i] loaded",
+						"description": "Triggered when a chart has successfully loaded.",
+						"params": {
+							"tag": {
+								"name": "Tag",
+								"desc": "The tag of the chart that finished loading."
+							}
+						}
+					},
+					"on-chart-failed": {
+						"list-name": "On Chart Failed",
+						"display-text": "On chart [i]{0}[/i] failed to load",
+						"description": "Triggered when a chart fails to load.",
+						"params": {
+							"tag": {
+								"name": "Tag",
+								"desc": "The tag of the chart that failed to load."
+							}
+						}
 					}
 				},
 				"actions": {
@@ -43,12 +65,16 @@
 					},
 					"load-chart": {
 						"list-name": "Load Chart",
-						"display-text": "Load chart from URL [i]{0}[/i]",
+						"display-text": "Load chart from URL [i]{0}[/i] with tag [i]{1}[/i]",
 						"description": "Loads a chart file for gameplay.",
 						"params": {
 							"chart-url": {
 								"name": "Chart URL",
 								"desc": "The URL of the chart JSON file to load."
+							},
+							"tag": {
+								"name": "Tag",
+								"desc": "A unique tag to identify this chart load, e.g., \"level1\"."
 							}
 						}
 					}
@@ -67,6 +93,10 @@
 					"get-version": {
 						"description": "Returns the current version of the Chromatic Engine plugin.",
 						"translated-name": "GetVersion"
+					},
+					"get-chart-name": {
+						"description": "Returns the song name from the currently loaded chart.",
+						"translated-name": "GetChartName"
 					}
 				}
 			}

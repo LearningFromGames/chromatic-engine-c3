@@ -8,6 +8,14 @@
 
 		IsReady() {
 			return true;
+		},
+
+		OnChartLoaded(tag) {
+			return true; // Triggers are always true
+		},
+
+		OnChartFailed(tag) {
+			return true; // Triggers are always true
 		}
 	};
 }

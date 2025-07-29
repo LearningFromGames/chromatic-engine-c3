@@ -18,6 +18,30 @@
 				"scriptName": "IsReady",
 				"highlight": false,
 				"params": []
+			},
+			{
+				"id": "on-chart-loaded",
+				"scriptName": "OnChartLoaded",
+				"isTrigger": true,
+				"highlight": false,
+				"params": [
+					{
+						"id": "tag",
+						"type": "string"
+					}
+				]
+			},
+			{
+				"id": "on-chart-failed",
+				"scriptName": "OnChartFailed",
+				"isTrigger": true,
+				"highlight": false,
+				"params": [
+					{
+						"id": "tag",
+						"type": "string"
+					}
+				]
 			}
 		],
 		"actions": [
@@ -33,6 +57,10 @@
 				"params": [
 					{
 						"id": "chart-url",
+						"type": "string"
+					},
+					{
+						"id": "tag",
 						"type": "string"
 					}
 				]
@@ -55,6 +83,13 @@
 				"id": "get-version",
 				"expressionName": "GetVersion",
 				"highlight": true,
+				"returnType": "string",
+				"params": []
+			},
+			{
+				"id": "get-chart-name",
+				"expressionName": "GetChartName",
+				"highlight": false,
 				"returnType": "string",
 				"params": []
 			}

@@ -7,14 +7,14 @@
             super();
 
             this._runtime = this.runtime;
-            
-            // *** ADD THIS LINE ***
-            this._version = "20.0.0.0"; // Manually set the version string here
+            this._version = "20.0.0.0"; // Manually set from addon.json
 
-            this._testProperty = 0;
+            // This new property will hold our parsed chart data
+            this._chart = null; 
+
             const properties = this._getInitProperties();
             if (properties) {
-                this._testProperty = properties[0];
+                // Currently no properties to initialize from the editor
             }
         }
         
@@ -23,17 +23,18 @@
         }
 
         _getTestProperty() {
-            return this._testProperty;
+            // This is a placeholder from the template, we can leave it for now.
+            return 0;
         }
 
         _saveToJson() {
             return {
-                "testProperty": this._testProperty
+                // Nothing to save yet
             };
         }
 
         _loadFromJson(o) {
-            this._testProperty = o["testProperty"];
+            // Nothing to load yet
         }
     };
 }

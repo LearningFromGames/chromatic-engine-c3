@@ -8,8 +8,15 @@
 		},
 		GetVersion()
 		{
-			// Return the version property we stored on the instance.
 			return this._version;
+		},
+		GetChartName()
+		{
+			// If the chart exists, return the song name. Otherwise, return an empty string.
+			if (this._chart && this._chart.metadata) {
+				return this._chart.metadata.songName;
+			}
+			return "";
 		}
 	};
 }
