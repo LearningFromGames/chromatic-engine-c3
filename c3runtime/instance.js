@@ -7,22 +7,24 @@
             super();
 
             this._runtime = this.runtime;
-            this._version = "20.0.0.0"; // Manually set from addon.json
+            this._version = "20.0.0.0"; 
 
-            // This new property will hold our parsed chart data
             this._chart = null;
             
-            // Audio monitoring - simplified for SDK v2
+            // Audio monitoring properties
             this._audioThreshold = -40;
             this._audioLevel = -60;
             this._wasAboveThreshold = false;
             
+            // **NEW**: Properties to manage the initial delay
+            this._initializationTimer = 0.5; // 0.5-second delay
+            this._isReadyForAudioCheck = false;
+
             const properties = this._getInitProperties();
             if (properties) {
-                // Currently no properties to initialize from the editor
+                // No properties from the editor in this version
             }
             
-            // Enable ticking
             this._setTicking(true);
         }
 
@@ -31,10 +33,19 @@
         }
 
         _tick() {
-            // Audio monitoring - simplified version
-            // The event sheet will update _audioLevel via SetAudioLevel action
+            const dt = this.runtime.dt;
+
+            // **MODIFIED**: Check if the initialization timer has finished
+            if (!this._isReadyForAudioCheck) {
+                this._initializationTimer -= dt;
+                if (this._initializationTimer <= 0) {
+                    this._isReadyForAudioCheck = true;
+                    console.log("[ChromaticEngine] Audio monitoring is now active.");
+                }
+                return; // Skip the audio check during the grace period
+            }
             
-            // Check threshold crossing
+            // The rest of the tick function remains the same
             const isAbove = this._audioLevel > this._audioThreshold;
             if (isAbove && !this._wasAboveThreshold) {
                 this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnAudioThresholdCrossed);
@@ -43,18 +54,14 @@
         }
 
         _getTestProperty() {
-            // This is a placeholder from the template, we can leave it for now.
             return 0;
         }
 
         _saveToJson() {
-            return {
-                // Nothing to save yet
-            };
+            return {};
         }
 
         _loadFromJson(o) {
-            // Nothing to load yet
         }
     };
 }
