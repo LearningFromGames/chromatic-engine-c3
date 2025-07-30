@@ -63,6 +63,11 @@
 					}
 				},
 				"actions": {
+					"log-input-latency": {
+						"list-name": "Log Input Latency",
+						"display-text": "Log input latency to console",
+						"description": "Measures and logs the time from the last audio trigger to this action's execution."
+					},
 					"set-audio-level": {
 						"list-name": "Set Audio Level",
 						"display-text": "Set audio level to [b]{0}[/b]dB",

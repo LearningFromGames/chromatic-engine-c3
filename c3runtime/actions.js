@@ -38,6 +38,21 @@
 
         SetAudioLevel(level) {
             this._audioLevel = level;
+        },
+
+        LogInputLatency() {
+            if (this._lastTriggerTime === 0) {
+                console.warn("[ChromaticEngine] LogInputLatency called without a recent trigger.");
+                return;
+            }
+
+            // **CORRECTED**: Use performance.now() to get the current timestamp.
+            const now = performance.now();
+            const latency = now - this._lastTriggerTime;
+
+            console.log(`%c[ChromaticEngine] Input Latency: ${latency.toFixed(2)}ms`, "color: #00ff00; font-weight: bold;");
+
+            this._lastTriggerTime = 0;
         }
     };
 }

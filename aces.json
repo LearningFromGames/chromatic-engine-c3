@@ -52,6 +52,12 @@
 			}
 		],
 		"actions": [
+						{
+				"id": "log-input-latency",
+				"scriptName": "LogInputLatency",
+				"highlight": true,
+				"params": []
+			},
 			{
 				"id": "set-audio-level",
 				"scriptName": "SetAudioLevel",
@@ -82,7 +88,7 @@
 					{
 						"id": "threshold-db",
 						"type": "number",
-						"initialValue": "-40"
+						"initialValue": "0.1"
 					}
 				]
 			},
