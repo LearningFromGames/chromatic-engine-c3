@@ -3,6 +3,13 @@
 	"custom": {
 		"conditions": [
 			{
+				"id": "on-audio-threshold-crossed",
+				"scriptName": "OnAudioThresholdCrossed",
+				"isTrigger": true,
+				"highlight": true,
+				"params": []
+			},
+			{
 				"id": "is-large-number",
 				"scriptName": "IsLargeNumber",
 				"highlight": true,
@@ -45,6 +52,40 @@
 			}
 		],
 		"actions": [
+			{
+				"id": "set-audio-level",
+				"scriptName": "SetAudioLevel",
+				"highlight": false,
+				"params": [
+					{
+						"id": "level",
+						"type": "number",
+						"initialValue": "-60"
+					}
+				]
+			},
+			{
+				"id": "configure-audio-monitor",
+				"scriptName": "ConfigureAudioMonitor",
+				"highlight": true,
+				"params": [
+					{
+						"id": "audio-object-name",
+						"type": "string",
+						"initialValue": "\"Audio\""
+					},
+					{
+						"id": "analyser-tag",
+						"type": "string",
+						"initialValue": "\"mic\""
+					},
+					{
+						"id": "threshold-db",
+						"type": "number",
+						"initialValue": "-40"
+					}
+				]
+			},
 			{
 				"id": "important-message",
 				"scriptName": "ImportantMessage",

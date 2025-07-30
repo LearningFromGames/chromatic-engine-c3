@@ -18,16 +18,26 @@
                 this._chart = chartData;
 
                 console.log(`Successfully loaded chart! Tag: ${tag}, Song Name: ${this._chart.metadata.songName}`);
-                
+
                 // CORRECTED: Call _trigger directly on the instance ('this')
                 this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnChartLoaded, tag);
 
             } catch (error) {
                 console.error(`Error loading or parsing chart '${chartUrl}': ${error}`);
-                
+
                 // CORRECTED: Call _trigger directly on the instance ('this')
                 this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnChartFailed, tag);
             }
+        }, // <-- ADD THIS COMMA
+
+        ConfigureAudioMonitor(audioObjectName, analyserTag, thresholdDb) {
+            // We're not using the object name anymore in this simplified version
+            this._audioThreshold = thresholdDb;
+            console.log(`[ChromaticEngine] Audio monitor configured: threshold @ ${thresholdDb}dB`);
+        },
+
+        SetAudioLevel(level) {
+            this._audioLevel = level;
         }
     };
 }

@@ -18,6 +18,11 @@
 					"custom": "Custom"
 				},
 				"conditions": {
+					"on-audio-threshold-crossed": {
+						"list-name": "On Audio Threshold Crossed",
+						"display-text": "On audio threshold crossed",
+						"description": "Triggered when audio level crosses the configured threshold"
+					},
 					"is-large-number": {
 						"list-name": "Is large number",
 						"display-text": "[i]{0}[/i] is a large number",
@@ -58,6 +63,36 @@
 					}
 				},
 				"actions": {
+					"set-audio-level": {
+						"list-name": "Set Audio Level",
+						"display-text": "Set audio level to [b]{0}[/b]dB",
+						"description": "Updates the current audio level for threshold monitoring",
+						"params": {
+							"level": {
+								"name": "Level (dB)",
+								"desc": "Current audio level in decibels"
+							}
+						}
+					},
+					"configure-audio-monitor": {
+						"list-name": "Configure Audio Monitor",
+						"display-text": "Monitor [b]{0}[/b] tag [b]{1}[/b] threshold [b]{2}[/b]dB",
+						"description": "Sets up audio level monitoring for triggering events",
+						"params": {
+							"audio-object-name": {
+								"name": "Audio Object Name",
+								"desc": "Name of the Audio object (usually 'Audio')"
+							},
+							"analyser-tag": {
+								"name": "Analyser Tag",
+								"desc": "Tag name for the analyser (e.g. 'mic')"
+							},
+							"threshold-db": {
+								"name": "Threshold (0-1)",
+								"desc": "Volume threshold (0 = silent, 1 = max)"
+							}
+						}
+					},
 					"important-message": {
 						"list-name": "Important Message",
 						"display-text": "Hear An Important Message",
@@ -80,6 +115,14 @@
 					}
 				},
 				"expressions": {
+					"get-audio-level": {
+						"description": "Get current audio level in dB",
+						"translated-name": "GetAudioLevel"
+					},
+					"is-audio-active": {
+						"description": "Returns 1 if audio is above threshold, 0 otherwise",
+						"translated-name": "IsAudioActive"
+					},
 					"double": {
 						"description": "Double a number.",
 						"translated-name": "Double",
