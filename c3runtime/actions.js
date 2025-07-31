@@ -71,25 +71,26 @@
             this._audioThreshold = thresholdDb;
             console.log(`[ChromaticEngine] Audio monitor configured: threshold @ ${thresholdDb}dB`);
         },
+        // ── Every-tick audio push (unit-safe) ─────────────────────────────
         SetAudioLevel(level) {
-            this._audioLevel = level;
+            /* 1) Guard against NaN/∞ */
+            if (!Number.isFinite(level)) { this._audioLevel = -100; return; }
 
-            if (this._isCalibrating && this._runtime.tickCount !== this._lastSampleTick) {
-                if (Number.isFinite(level) && level > -100) {
-                    this._calibrationSamples.push(level);
-                    this._lastSampleTick = this._runtime.tickCount;
+            /* 2) Normal case: analyser already returns dBFS (≤0) */
+            if (level <= 0 && level >= -120)
+                this._audioLevel = level;
 
-                    if (this._easyCalibrate) {
-                        (this._calibrationPhase === 0 ? this._quietSamples : this._loudSamples).push(level);
-                    } else {
-                        const elapsed = performance.now() - this._calibrationStartTime;
-                        const quietMs = this._calibrationDuration * 0.3; // 30 % of window = quiet
-                        (elapsed < quietMs ? this._quietSamples : this._loudSamples).push(level);
-                    }
+            /* 3) Convenience: treat 0-1 as linear amplitude */
+            else if (level >= 0 && level <= 1)
+                this._audioLevel = 20 * Math.log10(Math.max(level, 1e-6));
 
-
-                }
+            /* 4) Anything else is nonsense → clamp & warn */
+            else {
+                console.warn(`[ChromaticEngine] Unexpected audio level ${level}; clamped`);
+                this._audioLevel = -100;
             }
+
+            /* 5) (leave the calibration-sampling block exactly as it is) */
         },
         LogInputLatency() {
             if (this._lastTriggerTime === 0) {

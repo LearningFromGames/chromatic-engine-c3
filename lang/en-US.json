@@ -192,8 +192,8 @@
 						"description": "Updates the current audio level for threshold monitoring",
 						"params": {
 							"level": {
-								"name": "Level (dB)",
-								"desc": "Current audio level in decibels"
+								"name": "Level (amplitude 0–1 or dBFS ≤ 0)",
+								"desc": "Pass 0–1 amplitude (auto-converted) or a negative decibel value (≤ 0 dBFS)."
 							}
 						}
 					},
@@ -211,8 +211,8 @@
 								"desc": "Tag name for the analyser (e.g. 'mic')"
 							},
 							"threshold-db": {
-								"name": "Threshold (0-1)",
-								"desc": "Volume threshold (0 = silent, 1 = max)"
+								"name": "Threshold (dB)",
+								"desc": "Decibel trigger level, e.g. -35."
 							}
 						}
 					},

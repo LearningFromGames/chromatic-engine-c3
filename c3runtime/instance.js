@@ -6,7 +6,7 @@
         constructor() {
             super();
             this._runtime = this.runtime;
-            this._version = "20.0.0.0";
+            this._version = "1.0.0.0";
             this._chart = null;
             this._audioThreshold = -40;
             this._audioLevel = -60;
@@ -71,60 +71,79 @@
         }
 
         _tick() {
-            if (this._isPaused) return;
+            if (this._isPaused)
+                return;
+
+            /* ── dt bookkeeping ───────────────────────────────────────── */
             const dt = this._runtime.dt;
             const dtMs = dt * 1000;
 
+            /* ── 500 ms start-up delay so we don’t fire on init noise ─── */
             if (!this._isReadyForAudioCheck) {
                 this._initializationTimer = Math.max(0, this._initializationTimer - dtMs);
                 if (this._initializationTimer <= 0) {
                     this._isReadyForAudioCheck = true;
                     console.log("[ChromaticEngine] Audio monitoring is now active.");
-                    // Always start with true to prevent initial trigger
-                    this._wasAboveThreshold = true;
+                    this._wasAboveThreshold = true;       // prevent first-tick trigger
                 }
-                return;
+                return;                                   // wait until ready
             }
-            const isAbove = this._audioLevel > this._audioThreshold;
 
-            if (isAbove && !this._wasAboveThreshold) {
-                const now = performance.now();
+            /* ── Hysteresis (+1 dB) & 120 ms debounce test ────────────── */
+            const isAbove = this._audioLevel > (this._audioThreshold + 1);  // +1 dB
+            const now = performance.now();
+
+            if (isAbove && !this._wasAboveThreshold && (now - this._lastTriggerTime) > 120) {
+                /* record debounce timestamp */
                 this._lastTriggerTime = now;
+
+                /* original bookkeeping — needed by expressions */
                 this._lastInputTime = now;
                 this._lastInputVolume = this._audioLevel;
+
                 this._inputTimeHistory.push(now);
-                while (this._inputTimeHistory.length > 0 && now - this._inputTimeHistory[0] > 2000) {
+                while (this._inputTimeHistory.length &&
+                    now - this._inputTimeHistory[0] > 2000)      // keep 2 s history
+                {
                     this._inputTimeHistory.shift();
                 }
-                this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnAudioThresholdCrossed);
+
+                /* fire the Construct condition */
+                this._trigger(
+                    C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnAudioThresholdCrossed
+                );
             }
 
-            if (isAbove) {
-                this._sustainedInputTimer += dtMs;
-                this._sustainedGraceTimer = this._sustainedGraceDuration;
-                this._volumeHistory.push(this._audioLevel);
-            } else {
-                if (this._sustainedInputTimer > 0) {
-                    if (this._sustainedGraceTimer > 0) {
-                        this._sustainedGraceTimer -= dtMs;
-                        this._volumeHistory.push(this._audioLevel);
-                    } else {
-                        // CORRECTED: Smarter history clearing.
-                        const RETAIN_SAMPLES = 10;
-                        this._sustainedInputTimer = 0;
-                        this._trendState = 0;
-
-                        this._volumeHistory = this._volumeHistory.slice(-RETAIN_SAMPLES);
-
-                    }
-                }
-            }
+            /* remember state for next frame */
             this._wasAboveThreshold = isAbove;
 
-            if (this._sustainedInputTimer > 0 || this._volumeHistory.length > 0) {
-                this._updateVolumeTrend();
+            /* ── NEW: sustained-input & volume-history bookkeeping ────── */
+            if (isAbove) {
+                /* we’re above threshold — count up sustained timer */
+                this._sustainedInputTimer += dtMs;
+                this._sustainedGraceTimer = this._sustainedGraceDuration;  // reset grace
+            } else {
+                /* we’re below threshold — run grace-period countdown */
+                if (this._sustainedInputTimer > 0) {
+                    this._sustainedGraceTimer -= dtMs;
+                    if (this._sustainedGraceTimer <= 0)
+                        this._sustainedInputTimer = 0;          // drop sustained flag
+                }
             }
-            // Add these lines at the end of _tick(), before the closing brace
+
+            /* push current level into volume-history ring for trend tests */
+            /* push current level into volume-history ring for trend tests */
+            this._volumeHistory.push(this._audioLevel);
+            if (this._volumeHistory.length > 30)
+                this._volumeHistory.shift();   // keep last 30 samples
+
+
+            // ( _updateVolumeTrend() will pop old samples later )
+
+            /* ── call helper updaters (unchanged) ─────────────────────── */
+            if (this._sustainedInputTimer > 0 || this._volumeHistory.length > 0)
+                this._updateVolumeTrend();
+
             this._updateSmoothing();
             this._updateCalibration();
         }

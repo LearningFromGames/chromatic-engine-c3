@@ -231,7 +231,7 @@
 					{
 						"id": "threshold-db",
 						"type": "number",
-						"initialValue": "0.1"
+						"initialValue": "-35"
 					}
 				]
 			},
