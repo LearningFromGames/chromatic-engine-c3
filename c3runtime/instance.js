@@ -56,16 +56,16 @@
             const dt = this._runtime.dt;
             const dtMs = dt * 1000;
 
-            if (!this._isReadyForAudioCheck) {
-                // CORRECTED: Timer is clamped to 0.
-                this._initializationTimer = Math.max(0, this._initializationTimer - dtMs);
-                if (this._initializationTimer <= 0) {
-                    this._isReadyForAudioCheck = true;
-                    console.log("[ChromaticEngine] Audio monitoring is now active.");
-                }
-                return;
-            }
-
+if (!this._isReadyForAudioCheck) {
+    this._initializationTimer = Math.max(0, this._initializationTimer - dtMs);
+    if (this._initializationTimer <= 0) {
+        this._isReadyForAudioCheck = true;
+        console.log("[ChromaticEngine] Audio monitoring is now active.");
+        // Always start with true to prevent initial trigger
+        this._wasAboveThreshold = true;
+    }
+    return;
+}
             const isAbove = this._audioLevel > this._audioThreshold;
 
             if (isAbove && !this._wasAboveThreshold) {
