@@ -253,6 +253,12 @@
 		],
 		"expressions": [
 			{
+				"id": "is-audio-active",
+				"expressionName": "IsAudioActive",
+				"returnType": "number",
+				"params": []
+			},
+			{
 				"id": "get-calibration-progress",
 				"expressionName": "GetCalibrationProgress",
 				"returnType": "number",
