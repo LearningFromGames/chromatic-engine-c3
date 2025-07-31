@@ -8,43 +8,94 @@
 		IsAudioActive() {
 			return (this._audioLevel > this._audioThreshold) ? 1 : 0;
 		},
-		Double(number) {
-			return number * 2;
-		},
 		GetVersion() {
 			return this._version;
 		},
 		GetChartName() {
-			if (this._chart && this._chart.metadata) {
-				return this._chart.metadata.songName;
-			}
+			if (this._chart && this._chart.metadata) return this._chart.metadata.songName;
 			return "";
 		},
 		GetArtist() {
-			if (this._chart && this._chart.metadata) {
-				return this._chart.metadata.artist;
-			}
+			if (this._chart && this._chart.metadata) return this._chart.metadata.artist;
 			return "";
 		},
 		GetDifficulty() {
-			if (this._chart && this._chart.metadata) {
-				return this._chart.metadata.difficulty;
-			}
+			if (this._chart && this._chart.metadata) return this._chart.metadata.difficulty;
 			return "";
 		},
 		GetBPM() {
-			// Returns the BPM from the *first* timing point.
-			// We'll handle multiple BPM changes later.
-			if (this._chart && this._chart.timing && this._chart.timing.timingPoints && this._chart.timing.timingPoints.length > 0) {
-				return this._chart.timing.timingPoints[0].bpm;
-			}
+			if (this._chart && this._chart.timing && this._chart.timing.timingPoints.length > 0) return this._chart.timing.timingPoints[0].bpm;
 			return 0;
 		},
 		GetTotalNotes() {
-			if (this._chart && this._chart.notes) {
-				return this._chart.notes.length;
-			}
+			if (this._chart && this._chart.notes) return this._chart.notes.length;
 			return 0;
+		},
+		GetTimeSinceLastInput() {
+			if (this._lastInputTime < 0) return -1;
+			const now = performance.now();
+			return (now - this._lastInputTime) / 1000;
+		},
+		GetInputFrequency() {
+			const now = performance.now();
+			while (this._inputTimeHistory.length > 0 && now - this._inputTimeHistory[0] > 2000) {
+				this._inputTimeHistory.shift();
+			}
+			if (this._inputTimeHistory.length < 2) return 0;
+			const duration = (now - this._inputTimeHistory[0]) / 1000;
+			return (this._inputTimeHistory.length - 1) / duration;
+		},
+		GetSustainedInputDuration() {
+			return this._sustainedInputTimer;
+		},
+		IsSustainedInput() {
+			return this._sustainedInputTimer >= this._sustainedThresholdMs;
+		},
+		GetLastInputVolume() {
+			return this._lastInputVolume;
+		},
+		// Auto-calibration expressions
+		GetNoiseFloor() {
+			return this._noiseFloor;
+		},
+
+		GetPeakLevel() {
+			return this._peakLevel;
+		},
+
+		GetSuggestedThreshold() {
+			return this._suggestedThreshold;
+		},
+
+		GetDynamicRange() {
+			return this._peakLevel - this._noiseFloor;
+		},
+
+		// Visual feedback expressions
+		GetNormalizedVolume() {
+			return this._getNormalizedVolume(false);
+		},
+
+		GetSmoothedNormalizedVolume() {
+			return this._getNormalizedVolume(true);
+		},
+
+		GetVolumeAsPercentage() {
+			return Math.round(this._getNormalizedVolume(false) * 100);
+		},
+
+		GetVolumeBand() {
+			return this._getVolumeBand();
+		},
+
+		MapVolumeToScale(min, max) {
+			const normalized = this._getNormalizedVolume(false);
+			return min + (normalized * (max - min));
+		},
+
+		// Input smoothing expressions
+		GetSmoothedLevel() {
+			return this._smoothedLevel;
 		}
 	};
 }

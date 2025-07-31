@@ -3,22 +3,33 @@
 	const C3 = globalThis.C3;
 	C3.Plugins.ChromaticV20_ChromaticEngine.Cnds = {
 		OnAudioThresholdCrossed() {
-			return true; // It's a trigger
-		},
-		IsLargeNumber(number) {
-			return number > 100;
-		},
-
-		IsReady() {
 			return true;
 		},
-
 		OnChartLoaded(tag) {
-			return true; // Triggers are always true
+			return true;
+		},
+		OnChartFailed(tag) {
+			return true;
+		},
+		IsMonitoringPaused() {
+			return this._isPaused;
+		},
+		OnCrescendo() {
+			return true;
+		},
+		OnDecrescendo() {
+			return true;
+		},
+		IsCalibrating() {
+			return this._isCalibrating;
 		},
 
-		OnChartFailed(tag) {
-			return true; // Triggers are always true
+		OnCalibrationComplete() {
+			return true; // Trigger
+		},
+
+		OnCalibrationFailed() {
+			return true; // Trigger
 		}
 	};
 }

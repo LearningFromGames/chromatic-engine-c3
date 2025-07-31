@@ -18,26 +18,40 @@
 					"custom": "Custom"
 				},
 				"conditions": {
+					"is-calibrating": {
+						"list-name": "Is Calibrating",
+						"display-text": "Is calibration in progress",
+						"description": "True while the auto-calibration is actively listening to the environment."
+					},
+					"on-calibration-complete": {
+						"list-name": "On Calibration Complete",
+						"display-text": "On calibration completed",
+						"description": "Triggered when auto-calibration finishes successfully."
+					},
+					"on-calibration-failed": {
+						"list-name": "On Calibration Failed",
+						"display-text": "On calibration failed",
+						"description": "Triggered if calibration fails (e.g., no audio detected)."
+					},
+					"is-monitoring-paused": {
+						"list-name": "Is Monitoring Paused",
+						"display-text": "Is rhythmic monitoring paused",
+						"description": "True if rhythmic input monitoring is currently paused."
+					},
+					"on-crescendo": {
+						"list-name": "On Crescendo",
+						"display-text": "On crescendo detected",
+						"description": "Triggered when the sustained input volume is steadily increasing."
+					},
+					"on-decrescendo": {
+						"list-name": "On Decrescendo",
+						"display-text": "On decrescendo detected",
+						"description": "Triggered when the sustained input volume is steadily decreasing."
+					},
 					"on-audio-threshold-crossed": {
 						"list-name": "On Audio Threshold Crossed",
 						"display-text": "On audio threshold crossed",
 						"description": "Triggered when audio level crosses the configured threshold"
-					},
-					"is-large-number": {
-						"list-name": "Is large number",
-						"display-text": "[i]{0}[/i] is a large number",
-						"description": "Test if a number is greater than 100.",
-						"params": {
-							"number": {
-								"name": "Number",
-								"desc": "Number to test if greater than 100."
-							}
-						}
-					},
-					"is-ready": {
-						"list-name": "Is Ready",
-						"display-text": "Is engine ready",
-						"description": "True if the Chromatic Engine has finished initializing."
 					},
 					"on-chart-loaded": {
 						"list-name": "On Chart Loaded",
@@ -63,6 +77,85 @@
 					}
 				},
 				"actions": {
+					"set-sustained-grace-period": {
+						"list-name": "Set Sustained Grace Period",
+						"display-text": "Set sustained input grace period to [b]{0}[/b] ms",
+						"description": "Sets how long the input can drop below threshold before ending a sustained input.",
+						"params": {
+							"duration": {
+								"name": "Duration (ms)",
+								"desc": "Grace period in milliseconds (default: 75)"
+							}
+						}
+					},
+					"start-calibration": {
+						"list-name": "Start Calibration",
+						"display-text": "Start auto-calibration for [b]{0}[/b] seconds",
+						"description": "Analyzes the audio environment to suggest optimal threshold settings.",
+						"params": {
+							"duration": {
+								"name": "Duration (seconds)",
+								"desc": "How long to listen to the environment (default: 3 seconds)."
+							}
+						}
+					},
+					"stop-calibration": {
+						"list-name": "Stop Calibration",
+						"display-text": "Stop calibration early",
+						"description": "Stops the calibration process and analyzes collected data immediately."
+					},
+					"apply-suggested-threshold": {
+						"list-name": "Apply Suggested Threshold",
+						"display-text": "Apply the suggested threshold from calibration",
+						"description": "Sets the audio threshold to the value calculated during calibration."
+					},
+					"set-volume-range": {
+						"list-name": "Set Volume Range",
+						"display-text": "Set volume range from [b]{0}[/b] to [b]{1}[/b] dB",
+						"description": "Defines the dB range used for normalized volume calculations.",
+						"params": {
+							"min-db": {
+								"name": "Minimum dB",
+								"desc": "The quietest expected input level (default: -60)."
+							},
+							"max-db": {
+								"name": "Maximum dB",
+								"desc": "The loudest expected input level (default: -20)."
+							}
+						}
+					},
+					"set-smoothing-level": {
+						"list-name": "Set Smoothing Level",
+						"display-text": "Set input smoothing to [b]{0}[/b]",
+						"description": "Reduces audio jitter. 0 = no smoothing, 1 = maximum smoothing.",
+						"params": {
+							"level": {
+								"name": "Smoothing Level",
+								"desc": "Amount of smoothing from 0 to 1 (default: 0.5)."
+							}
+						}
+					},
+					"pause-monitoring": {
+						"list-name": "Pause Monitoring",
+						"display-text": "Pause rhythmic input monitoring",
+						"description": "Temporarily stops the engine from listening for rhythmic inputs."
+					},
+					"resume-monitoring": {
+						"list-name": "Resume Monitoring",
+						"display-text": "Resume rhythmic input monitoring",
+						"description": "Resumes listening for rhythmic inputs after it has been paused."
+					},
+					"set-audio-threshold": {
+						"list-name": "Set Audio Threshold",
+						"display-text": "Set audio input threshold to [b]{0}[/b] dB",
+						"description": "Sets the decibel level that audio must cross to trigger an input event.",
+						"params": {
+							"threshold-db": {
+								"name": "Threshold (dB)",
+								"desc": "The new decibel threshold (e.g., -30)."
+							}
+						}
+					},
 					"log-input-latency": {
 						"list-name": "Log Input Latency",
 						"display-text": "Log input latency to console",
@@ -98,11 +191,6 @@
 							}
 						}
 					},
-					"important-message": {
-						"list-name": "Important Message",
-						"display-text": "Hear An Important Message",
-						"description": "Logs an important message to the browser's developer console."
-					},
 					"load-chart": {
 						"list-name": "Load Chart",
 						"display-text": "Load chart from URL [i]{0}[/i] with tag [i]{1}[/i]",
@@ -120,6 +208,60 @@
 					}
 				},
 				"expressions": {
+					"get-noise-floor": {
+						"description": "Returns the background noise level (in dB) detected during calibration.",
+						"translated-name": "GetNoiseFloor"
+					},
+					"get-peak-level": {
+						"description": "Returns the loudest sound level (in dB) detected during calibration.",
+						"translated-name": "GetPeakLevel"
+					},
+					"get-suggested-threshold": {
+						"description": "Returns the recommended threshold (in dB) from auto-calibration.",
+						"translated-name": "GetSuggestedThreshold"
+					},
+					"get-dynamic-range": {
+						"description": "Returns the difference between peak and noise floor in dB.",
+						"translated-name": "GetDynamicRange"
+					},
+					"get-normalized-volume": {
+						"description": "Returns the current volume as a value from 0 to 1.",
+						"translated-name": "GetNormalizedVolume"
+					},
+					"get-smoothed-normalized-volume": {
+						"description": "Returns the smoothed volume as a value from 0 to 1.",
+						"translated-name": "GetSmoothedNormalizedVolume"
+					},
+					"get-volume-as-percentage": {
+						"description": "Returns the current volume as a percentage (0-100).",
+						"translated-name": "GetVolumeAsPercentage"
+					},
+					"get-volume-band": {
+						"description": "Returns the volume category: 'silent', 'quiet', 'medium', or 'loud'.",
+						"translated-name": "GetVolumeBand"
+					},
+					"map-volume-to-scale": {
+						"description": "Maps the current volume to a custom range for scaling objects.",
+						"translated-name": "MapVolumeToScale",
+						"params": {
+							"min": {
+								"name": "Minimum value",
+								"desc": "The minimum value to map to (when volume is silent)"
+							},
+							"max": {
+								"name": "Maximum value",
+								"desc": "The maximum value to map to (when volume is loudest)"
+							}
+						}
+					},
+					"get-smoothed-level": {
+						"description": "Returns the smoothed audio level in dB.",
+						"translated-name": "GetSmoothedLevel"
+					},
+					"get-last-input-volume": {
+						"description": "Returns the peak volume (in dB) of the last successful audio trigger.",
+						"translated-name": "GetLastInputVolume"
+					},
 					"get-audio-level": {
 						"description": "Get current audio level in dB",
 						"translated-name": "GetAudioLevel"
@@ -127,16 +269,6 @@
 					"is-audio-active": {
 						"description": "Returns 1 if audio is above threshold, 0 otherwise",
 						"translated-name": "IsAudioActive"
-					},
-					"double": {
-						"description": "Double a number.",
-						"translated-name": "Double",
-						"params": {
-							"number": {
-								"name": "Number",
-								"desc": "The number to double."
-							}
-						}
 					},
 					"get-version": {
 						"description": "Returns the current version of the Chromatic Engine plugin.",
@@ -161,6 +293,22 @@
 					"get-total-notes": {
 						"description": "Returns the total number of notes in the currently loaded chart.",
 						"translated-name": "GetTotalNotes"
+					},
+					"get-time-since-last-input": {
+						"description": "Returns seconds since the last audio trigger, or -1 if none.",
+						"translated-name": "GetTimeSinceLastInput"
+					},
+					"get-input-frequency": {
+						"description": "Returns the frequency of inputs per second over the last 2 seconds.",
+						"translated-name": "GetInputFrequency"
+					},
+					"get-sustained-input-duration": {
+						"description": "Returns how long (in ms) the current sustained input has lasted.",
+						"translated-name": "GetSustainedInputDuration"
+					},
+					"is-sustained-input": {
+						"description": "Returns 1 if input has been sustained for the threshold duration, 0 otherwise.",
+						"translated-name": "IsSustainedInput"
 					}
 				}
 			}

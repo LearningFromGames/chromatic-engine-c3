@@ -3,27 +3,30 @@
 	"custom": {
 		"conditions": [
 			{
-				"id": "on-audio-threshold-crossed",
-				"scriptName": "OnAudioThresholdCrossed",
+				"id": "is-monitoring-paused",
+				"scriptName": "IsMonitoringPaused",
+				"highlight": false,
+				"params": []
+			},
+			{
+				"id": "on-crescendo",
+				"scriptName": "OnCrescendo",
 				"isTrigger": true,
 				"highlight": true,
 				"params": []
 			},
 			{
-				"id": "is-large-number",
-				"scriptName": "IsLargeNumber",
+				"id": "on-decrescendo",
+				"scriptName": "OnDecrescendo",
+				"isTrigger": true,
 				"highlight": true,
-				"params": [
-					{
-						"id": "number",
-						"type": "number"
-					}
-				]
+				"params": []
 			},
 			{
-				"id": "is-ready",
-				"scriptName": "IsReady",
-				"highlight": false,
+				"id": "on-audio-threshold-crossed",
+				"scriptName": "OnAudioThresholdCrossed",
+				"isTrigger": true,
+				"highlight": true,
 				"params": []
 			},
 			{
@@ -49,10 +52,119 @@
 						"type": "string"
 					}
 				]
+			},
+			{
+				"id": "is-calibrating",
+				"scriptName": "IsCalibrating",
+				"highlight": false,
+				"params": []
+			},
+			{
+				"id": "on-calibration-complete",
+				"scriptName": "OnCalibrationComplete",
+				"isTrigger": true,
+				"highlight": true,
+				"params": []
+			},
+			{
+				"id": "on-calibration-failed",
+				"scriptName": "OnCalibrationFailed",
+				"isTrigger": true,
+				"highlight": true,
+				"params": []
 			}
 		],
 		"actions": [
-						{
+			{
+				"id": "set-sustained-grace-period",
+				"scriptName": "SetSustainedGracePeriod",
+				"highlight": false,
+				"params": [
+					{
+						"id": "duration",
+						"type": "number",
+						"initialValue": "75"
+					}
+				]
+			},
+			{
+				"id": "start-calibration",
+				"scriptName": "StartCalibration",
+				"highlight": true,
+				"params": [
+					{
+						"id": "duration",
+						"type": "number",
+						"initialValue": "3"
+					}
+				]
+			},
+			{
+				"id": "stop-calibration",
+				"scriptName": "StopCalibration",
+				"highlight": false,
+				"params": []
+			},
+			{
+				"id": "apply-suggested-threshold",
+				"scriptName": "ApplySuggestedThreshold",
+				"highlight": false,
+				"params": []
+			},
+			{
+				"id": "set-volume-range",
+				"scriptName": "SetVolumeRange",
+				"highlight": false,
+				"params": [
+					{
+						"id": "min-db",
+						"type": "number",
+						"initialValue": "-60"
+					},
+					{
+						"id": "max-db",
+						"type": "number",
+						"initialValue": "-20"
+					}
+				]
+			},
+			{
+				"id": "set-smoothing-level",
+				"scriptName": "SetSmoothingLevel",
+				"highlight": false,
+				"params": [
+					{
+						"id": "level",
+						"type": "number",
+						"initialValue": "0.5"
+					}
+				]
+			},
+			{
+				"id": "pause-monitoring",
+				"scriptName": "PauseMonitoring",
+				"highlight": false,
+				"params": []
+			},
+			{
+				"id": "resume-monitoring",
+				"scriptName": "ResumeMonitoring",
+				"highlight": false,
+				"params": []
+			},
+			{
+				"id": "set-audio-threshold",
+				"scriptName": "SetAudioThreshold",
+				"highlight": false,
+				"params": [
+					{
+						"id": "threshold-db",
+						"type": "number",
+						"initialValue": "-40"
+					}
+				]
+			},
+			{
 				"id": "log-input-latency",
 				"scriptName": "LogInputLatency",
 				"highlight": true,
@@ -93,11 +205,6 @@
 				]
 			},
 			{
-				"id": "important-message",
-				"scriptName": "ImportantMessage",
-				"highlight": true
-			},
-			{
 				"id": "load-chart",
 				"scriptName": "LoadChart",
 				"highlight": true,
@@ -115,16 +222,104 @@
 		],
 		"expressions": [
 			{
-				"id": "double",
-				"expressionName": "Double",
-				"highlight": true,
+				"id": "get-time-since-last-input",
+				"expressionName": "GetTimeSinceLastInput",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-input-frequency",
+				"expressionName": "GetInputFrequency",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-sustained-input-duration",
+				"expressionName": "GetSustainedInputDuration",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "is-sustained-input",
+				"expressionName": "IsSustainedInput",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-noise-floor",
+				"expressionName": "GetNoiseFloor",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-peak-level",
+				"expressionName": "GetPeakLevel",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-suggested-threshold",
+				"expressionName": "GetSuggestedThreshold",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-dynamic-range",
+				"expressionName": "GetDynamicRange",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-normalized-volume",
+				"expressionName": "GetNormalizedVolume",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-smoothed-normalized-volume",
+				"expressionName": "GetSmoothedNormalizedVolume",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-volume-as-percentage",
+				"expressionName": "GetVolumeAsPercentage",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-volume-band",
+				"expressionName": "GetVolumeBand",
+				"returnType": "string",
+				"params": []
+			},
+			{
+				"id": "map-volume-to-scale",
+				"expressionName": "MapVolumeToScale",
 				"returnType": "number",
 				"params": [
 					{
-						"id": "number",
+						"id": "min",
+						"type": "number"
+					},
+					{
+						"id": "max",
 						"type": "number"
 					}
 				]
+			},
+			{
+				"id": "get-smoothed-level",
+				"expressionName": "GetSmoothedLevel",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-last-input-volume",
+				"expressionName": "GetLastInputVolume",
+				"highlight": false,
+				"returnType": "number",
+				"params": []
 			},
 			{
 				"id": "get-version",

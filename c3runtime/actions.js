@@ -2,13 +2,41 @@
 {
     const C3 = globalThis.C3;
     C3.Plugins.ChromaticV20_ChromaticEngine.Acts = {
-        ImportantMessage() {
-            console.log("Important Message Action! Test property = " + this._getTestProperty());
+        // Auto-calibration actions
+        StartCalibration(duration = 3) {
+            this._isCalibrating = true;
+            this._calibrationStartTime = performance.now();
+            this._calibrationDuration = duration * 1000;
+            this._calibrationSamples = [];
+            console.log(`[ChromaticEngine] Starting ${duration}s calibration...`);
         },
 
+        StopCalibration() {
+            if (this._isCalibrating) {
+                this._completeCalibration();
+            }
+        },
+
+        ApplySuggestedThreshold() {
+            this._audioThreshold = this._suggestedThreshold;
+            console.log(`[ChromaticEngine] Applied suggested threshold: ${this._suggestedThreshold.toFixed(1)} dB`);
+        },
+
+        // Visual feedback actions
+        SetVolumeRange(minDb, maxDb) {
+            this._volumeMin = minDb;
+            this._volumeMax = maxDb;
+        },
+
+        // Input smoothing actions
+        SetSmoothingLevel(level) {
+            this._smoothingLevel = Math.max(0, Math.min(1, level));
+            if (level === 0) {
+                this._smoothingHistory = [];
+            }
+        },
         async LoadChart(chartUrl, tag) {
             const projectFileUrl = await this._runtime.assets.getProjectFileUrl(chartUrl);
-
             try {
                 const response = await fetch(projectFileUrl);
                 if (!response.ok) {
@@ -16,43 +44,41 @@
                 }
                 const chartData = await response.json();
                 this._chart = chartData;
-
                 console.log(`Successfully loaded chart! Tag: ${tag}, Song Name: ${this._chart.metadata.songName}`);
-
-                // CORRECTED: Call _trigger directly on the instance ('this')
                 this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnChartLoaded, tag);
-
             } catch (error) {
                 console.error(`Error loading or parsing chart '${chartUrl}': ${error}`);
-
-                // CORRECTED: Call _trigger directly on the instance ('this')
                 this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnChartFailed, tag);
             }
-        }, // <-- ADD THIS COMMA
-
+        },
         ConfigureAudioMonitor(audioObjectName, analyserTag, thresholdDb) {
-            // We're not using the object name anymore in this simplified version
             this._audioThreshold = thresholdDb;
             console.log(`[ChromaticEngine] Audio monitor configured: threshold @ ${thresholdDb}dB`);
         },
-
         SetAudioLevel(level) {
             this._audioLevel = level;
         },
-
         LogInputLatency() {
             if (this._lastTriggerTime === 0) {
                 console.warn("[ChromaticEngine] LogInputLatency called without a recent trigger.");
                 return;
             }
-
-            // **CORRECTED**: Use performance.now() to get the current timestamp.
             const now = performance.now();
             const latency = now - this._lastTriggerTime;
-
             console.log(`%c[ChromaticEngine] Input Latency: ${latency.toFixed(2)}ms`, "color: #00ff00; font-weight: bold;");
-
             this._lastTriggerTime = 0;
+        },
+        SetSustainedGracePeriod(duration) {
+            this._sustainedGraceDuration = duration;
+        },
+        PauseMonitoring() {
+            this._isPaused = true;
+        },
+        ResumeMonitoring() {
+            this._isPaused = false;
+        },
+        SetAudioThreshold(db) {
+            this._audioThreshold = db;
         }
     };
 }
