@@ -27,6 +27,8 @@
 		OnCalibrationComplete() {
 			return true; // Trigger
 		},
+		OnEasyCalibrationQuiet() { return true; },
+		OnEasyCalibrationLoud() { return true; },
 
 		OnCalibrationFailed() {
 			return true; // Trigger

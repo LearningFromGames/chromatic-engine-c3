@@ -96,6 +96,17 @@
 		// Input smoothing expressions
 		GetSmoothedLevel() {
 			return this._smoothedLevel;
-		}
+		},
+		// Easy-Calibrate progress (0–1)
+		GetCalibrationProgress() {
+			if (!this._isCalibrating || !this._easyCalibrate) return 0;
+			const now = performance.now();
+			const elapsed = now - this._calibrationStartTime;
+
+			if (this._calibrationPhase === 0)
+				return Math.min(1, elapsed / this._easyQuietMs) * 0.5;   // 0-0.5
+			return 0.5 + Math.min(1, elapsed / this._easyLoudMs) * 0.5;  // 0.5-1
+		},
+
 	};
 }

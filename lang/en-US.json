@@ -18,6 +18,16 @@
 					"custom": "Custom"
 				},
 				"conditions": {
+					"on-easycalibration-quiet": {
+						"list-name": "On Easy-Cal Quiet",
+						"display-text": "On easy-calibration quiet phase",
+						"description": "Triggered when Easy Calibrate starts the quiet period."
+					},
+					"on-easycalibration-loud": {
+						"list-name": "On Easy-Cal Loud",
+						"display-text": "On easy-calibration loud phase",
+						"description": "Triggered when Easy Calibrate switches to the loud period."
+					},
 					"is-calibrating": {
 						"list-name": "Is Calibrating",
 						"display-text": "Is calibration in progress",
@@ -77,6 +87,21 @@
 					}
 				},
 				"actions": {
+					"easy-calibrate": {
+						"list-name": "Easy Calibrate",
+						"display-text": "Easy-calibrate (quiet {0}s → loud {1}s)",
+						"description": "Measures noise floor and peak automatically, then suggests a threshold.",
+						"params": {
+							"quiet-sec": {
+								"name": "Quiet seconds",
+								"desc": "How long to listen for background noise."
+							},
+							"loud-sec": {
+								"name": "Loud seconds",
+								"desc": "How long the user has to clap or speak."
+							}
+						}
+					},
 					"set-sustained-grace-period": {
 						"list-name": "Set Sustained Grace Period",
 						"display-text": "Set sustained input grace period to [b]{0}[/b] ms",
@@ -208,6 +233,10 @@
 					}
 				},
 				"expressions": {
+					"get-calibration-progress": {
+						"description": "Returns Easy-Calibrate progress (0–1).",
+						"translated-name": "GetCalibrationProgress"
+					},
 					"get-noise-floor": {
 						"description": "Returns the background noise level (in dB) detected during calibration.",
 						"translated-name": "GetNoiseFloor"

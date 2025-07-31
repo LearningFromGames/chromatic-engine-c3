@@ -47,7 +47,23 @@
             this._smoothingHistory = [];
             this._smoothingHistorySize = 5;
             this._quietSamples = [];
-this._loudSamples = [];
+            this._loudSamples = [];
+            // ----- Auto-calibration state -----
+            this._quietDurMs = 2000;      // 2 s default
+            this._loudDurMs = 3000;      // 3 s default
+            this._phase = "idle";    // "idle" | "quiet" | "loud"
+            this._suggestedMinDb = -60;
+            this._suggestedMaxDb = -20;
+
+            // sample-dedupe guard (leave it even without overlay)
+            this._lastSampleTick = -1;
+            // ── Easy-Calibrate flags ───────────────────────────────
+            this._easyCalibrate = false;   // true while Easy Cal is running
+            this._calibrationPhase = 0;      // 0 = quiet, 1 = loud
+            this._easyQuietMs = 1000;    // default 1 s
+            this._easyLoudMs = 2000;    // default 2 s
+
+
         }
 
         _release() {
@@ -178,55 +194,84 @@ this._loudSamples = [];
             const now = performance.now();
             const elapsed = now - this._calibrationStartTime;
 
-            // Only collect samples every 3rd tick to allow audio level to update
-            this._calibrationSampleCounter++;
-            if (this._calibrationSampleCounter % 3 === 0) {
+            // ── sample every tick ───────────────────────────────
+            if (Number.isFinite(this._audioLevel) && this._audioLevel > -100) {
                 this._calibrationSamples.push(this._audioLevel);
+
+                if (this._easyCalibrate) {
+                    (this._calibrationPhase === 0 ? this._quietSamples : this._loudSamples)
+                        .push(this._audioLevel);
+                }
             }
 
+            // ── Easy-Cal flow ───────────────────────────────────
+            if (this._easyCalibrate) {
+                if (this._calibrationPhase === 0 && elapsed >= this._easyQuietMs) {
+                    this._calibrationPhase = 1;
+                    this._calibrationStartTime = now;
+                    this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnEasyCalibrationLoud);
+                    return;
+                }
+                if (this._calibrationPhase === 1 && elapsed >= this._easyLoudMs) {
+                    this._completeCalibration();
+                }
+                return;
+            }
+
+            // ── legacy StartCalibration flow ────────────────────
             if (elapsed >= this._calibrationDuration) {
-                console.log(`[DEBUG] Total samples: ${this._calibrationSamples.length}`);
-                console.log(`[DEBUG] First 10 samples:`, this._calibrationSamples.slice(0, 10));
                 this._completeCalibration();
             }
         }
-        _completeCalibration() {
-            this._isCalibrating = false;
 
-            if (this._calibrationSamples.length === 0) {
-                console.warn("[ChromaticEngine] Calibration failed: no samples collected");
+
+        _completeCalibration() {
+            // ── Easy-Calibrate summary ─────────────────────────────
+            if (this._easyCalibrate) {
+                this._easyCalibrate = false;
+
+                const median = arr => {
+                    const s = [...arr].sort((a, b) => a - b);
+                    return s[Math.floor(s.length / 2)];
+                };
+                const pct90 = arr => {
+                    const s = [...arr].sort((a, b) => a - b);
+                    return s[Math.floor(s.length * 0.9)];
+                };
+
+                if (!this._quietSamples.length || !this._loudSamples.length) {
+                    console.warn("[ChromaticEngine] Easy Cal failed: need both quiet and loud data");
+                    this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnCalibrationFailed);
+                    return;
+                }
+
+                this._noiseFloor = median(this._quietSamples);
+                this._peakLevel = pct90(this._loudSamples);
+
+                const dyn = this._peakLevel - this._noiseFloor;
+                this._suggestedThreshold = this._noiseFloor + dyn * 0.35;   // 35 % into range
+                // continue to legacy logging + trigger below
+            }
+
+            this._isCalibrating = false;
+            this._phase = "idle";
+
+            // fall-backs if user ignored instructions
+            const qArr = this._quietSamples.length ? this._quietSamples : this._calibrationSamples;
+            const dyn = this._peakLevel - this._noiseFloor;
+            if (dyn < 4 || !Number.isFinite(dyn)) {
                 this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnCalibrationFailed);
                 return;
             }
 
-            // Sort samples to find percentiles
-            const sorted = [...this._calibrationSamples].sort((a, b) => a - b);
 
-            // Noise floor = 25th percentile (representing quiet moments)
-            const noiseIndex = Math.floor(sorted.length * 0.25);
-            this._noiseFloor = sorted[noiseIndex];
-
-            // Peak level = 95th percentile (avoiding outliers)
-            const peakIndex = Math.floor(sorted.length * 0.95);
-            this._peakLevel = sorted[peakIndex];
-
-            // Suggested threshold = noise floor + 30% of dynamic range
-            const dynamicRange = this._peakLevel - this._noiseFloor;
-            this._suggestedThreshold = this._noiseFloor + (dynamicRange * 0.3);
-
-            // Sanity checks
-            if (dynamicRange < 6) {
-                console.warn("[ChromaticEngine] Low dynamic range detected. Environment may be too quiet or too noisy.");
-            }
-
-            console.log(`[ChromaticEngine] Calibration complete:
-        Noise Floor: ${this._noiseFloor.toFixed(1)} dB
-        Peak Level: ${this._peakLevel.toFixed(1)} dB
-        Suggested Threshold: ${this._suggestedThreshold.toFixed(1)} dB
-        Dynamic Range: ${dynamicRange.toFixed(1)} dB`);
+            this._suggestedThreshold = this._noiseFloor + dyn * 0.3;
+            this._suggestedMinDb = this._noiseFloor;
+            this._suggestedMaxDb = this._peakLevel;
 
             this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnCalibrationComplete);
         }
+
 
         _getNormalizedVolume(useSmoothed = false) {
             const level = useSmoothed ? this._smoothedLevel : this._audioLevel;

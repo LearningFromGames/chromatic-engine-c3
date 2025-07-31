@@ -12,6 +12,20 @@
             this._loudSamples = [];
             console.log(`[ChromaticEngine] Starting ${duration}s calibration...`);
         },
+        // ---------- Easy Calibrate ----------
+        EasyCalibrate(quietSec = 1, loudSec = 2) {
+            this._easyCalibrate = true;
+            this._isCalibrating = true;
+            this._calibrationPhase = 0;                 // quiet first
+            this._easyQuietMs = quietSec * 1000;
+            this._easyLoudMs = loudSec * 1000;
+            this._calibrationStartTime = performance.now();
+            this._calibrationSamples = [];
+            this._quietSamples = [];
+            this._loudSamples = [];
+            console.log(`[ChromaticEngine] Easy Calibrate – ${quietSec}s quiet → ${loudSec}s loud`);
+            this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnEasyCalibrationQuiet);
+        },
 
         StopCalibration() {
             if (this._isCalibrating) {
@@ -65,13 +79,15 @@
                     this._calibrationSamples.push(level);
                     this._lastSampleTick = this._runtime.tickCount;
 
-                    // Add phase-specific sampling
-                    const elapsed = performance.now() - this._calibrationStartTime;
-                    if (elapsed < 1000) {
-                        this._quietSamples.push(level);
+                    if (this._easyCalibrate) {
+                        (this._calibrationPhase === 0 ? this._quietSamples : this._loudSamples).push(level);
                     } else {
-                        this._loudSamples.push(level);
+                        const elapsed = performance.now() - this._calibrationStartTime;
+                        const quietMs = this._calibrationDuration * 0.3; // 30 % of window = quiet
+                        (elapsed < quietMs ? this._quietSamples : this._loudSamples).push(level);
                     }
+
+
                 }
             }
         },

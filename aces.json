@@ -3,6 +3,20 @@
 	"custom": {
 		"conditions": [
 			{
+				"id": "on-easycalibration-quiet",
+				"scriptName": "OnEasyCalibrationQuiet",
+				"isTrigger": true,
+				"highlight": true,
+				"params": []
+			},
+			{
+				"id": "on-easycalibration-loud",
+				"scriptName": "OnEasyCalibrationLoud",
+				"isTrigger": true,
+				"highlight": true,
+				"params": []
+			},
+			{
 				"id": "is-monitoring-paused",
 				"scriptName": "IsMonitoringPaused",
 				"highlight": false,
@@ -75,6 +89,23 @@
 			}
 		],
 		"actions": [
+			{
+				"id": "easy-calibrate",
+				"scriptName": "EasyCalibrate",
+				"highlight": true,
+				"params": [
+					{
+						"id": "quiet-sec",
+						"type": "number",
+						"initialValue": "1"
+					},
+					{
+						"id": "loud-sec",
+						"type": "number",
+						"initialValue": "2"
+					}
+				]
+			},
 			{
 				"id": "set-sustained-grace-period",
 				"scriptName": "SetSustainedGracePeriod",
@@ -221,6 +252,12 @@
 			}
 		],
 		"expressions": [
+			{
+				"id": "get-calibration-progress",
+				"expressionName": "GetCalibrationProgress",
+				"returnType": "number",
+				"params": []
+			},
 			{
 				"id": "get-time-since-last-input",
 				"expressionName": "GetTimeSinceLastInput",
