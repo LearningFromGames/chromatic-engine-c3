@@ -343,6 +343,12 @@
 				"params": []
 			},
 			{
+				"id": "get-audio-level",
+				"expressionName": "GetAudioLevel",
+				"returnType": "number",
+				"params": []
+			},
+			{
 				"id": "get-difficulty",
 				"expressionName": "GetDifficulty",
 				"highlight": false,

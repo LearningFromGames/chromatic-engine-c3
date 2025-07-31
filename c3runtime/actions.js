@@ -8,6 +8,8 @@
             this._calibrationStartTime = performance.now();
             this._calibrationDuration = duration * 1000;
             this._calibrationSamples = [];
+            this._quietSamples = [];  // Reset phase arrays
+            this._loudSamples = [];
             console.log(`[ChromaticEngine] Starting ${duration}s calibration...`);
         },
 
@@ -57,6 +59,21 @@
         },
         SetAudioLevel(level) {
             this._audioLevel = level;
+
+            if (this._isCalibrating && this._runtime.tickCount !== this._lastSampleTick) {
+                if (Number.isFinite(level) && level > -100) {
+                    this._calibrationSamples.push(level);
+                    this._lastSampleTick = this._runtime.tickCount;
+
+                    // Add phase-specific sampling
+                    const elapsed = performance.now() - this._calibrationStartTime;
+                    if (elapsed < 1000) {
+                        this._quietSamples.push(level);
+                    } else {
+                        this._loudSamples.push(level);
+                    }
+                }
+            }
         },
         LogInputLatency() {
             if (this._lastTriggerTime === 0) {

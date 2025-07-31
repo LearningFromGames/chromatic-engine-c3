@@ -32,6 +32,7 @@
             this._calibrationStartTime = 0;
             this._calibrationDuration = 3000; // 3 seconds default
             this._calibrationSamples = [];
+            this._calibrationSampleCounter = 0;
             this._noiseFloor = -60;
             this._peakLevel = -60;
             this._suggestedThreshold = -40;
@@ -45,6 +46,8 @@
             this._smoothedLevel = -60;
             this._smoothingHistory = [];
             this._smoothingHistorySize = 5;
+            this._quietSamples = [];
+this._loudSamples = [];
         }
 
         _release() {
@@ -56,16 +59,16 @@
             const dt = this._runtime.dt;
             const dtMs = dt * 1000;
 
-if (!this._isReadyForAudioCheck) {
-    this._initializationTimer = Math.max(0, this._initializationTimer - dtMs);
-    if (this._initializationTimer <= 0) {
-        this._isReadyForAudioCheck = true;
-        console.log("[ChromaticEngine] Audio monitoring is now active.");
-        // Always start with true to prevent initial trigger
-        this._wasAboveThreshold = true;
-    }
-    return;
-}
+            if (!this._isReadyForAudioCheck) {
+                this._initializationTimer = Math.max(0, this._initializationTimer - dtMs);
+                if (this._initializationTimer <= 0) {
+                    this._isReadyForAudioCheck = true;
+                    console.log("[ChromaticEngine] Audio monitoring is now active.");
+                    // Always start with true to prevent initial trigger
+                    this._wasAboveThreshold = true;
+                }
+                return;
+            }
             const isAbove = this._audioLevel > this._audioThreshold;
 
             if (isAbove && !this._wasAboveThreshold) {
@@ -175,15 +178,18 @@ if (!this._isReadyForAudioCheck) {
             const now = performance.now();
             const elapsed = now - this._calibrationStartTime;
 
-            // Collect samples
-            this._calibrationSamples.push(this._audioLevel);
+            // Only collect samples every 3rd tick to allow audio level to update
+            this._calibrationSampleCounter++;
+            if (this._calibrationSampleCounter % 3 === 0) {
+                this._calibrationSamples.push(this._audioLevel);
+            }
 
             if (elapsed >= this._calibrationDuration) {
-                // Calibration complete - analyze samples
+                console.log(`[DEBUG] Total samples: ${this._calibrationSamples.length}`);
+                console.log(`[DEBUG] First 10 samples:`, this._calibrationSamples.slice(0, 10));
                 this._completeCalibration();
             }
         }
-
         _completeCalibration() {
             this._isCalibrating = false;
 
