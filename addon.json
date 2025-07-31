@@ -6,7 +6,7 @@
 	"min-construct-version": "r401",
 	"type": "plugin",
 	"name": "Chromatic Engine",
-	"id": "ChromaticV20_ChromaticEngine",
+	"id": "Chromatic_ChromaticEngine",
 	"version": "1.0.0.0",
 	"author": "Jason Berman, GolemGPT, Maestro Claude, and Benji the Lead Developer (gemini pro 2.5)",
 	"website": "https://www.learningfromgames.com",

@@ -1,7 +1,7 @@
 "use strict";
 {
     const C3 = globalThis.C3;
-    C3.Plugins.ChromaticV20_ChromaticEngine.Acts = {
+    C3.Plugins.Chromatic_ChromaticEngine.Acts = {
         // Auto-calibration actions
         StartCalibration(duration = 3) {
             this._isCalibrating = true;
@@ -24,7 +24,7 @@
             this._quietSamples = [];
             this._loudSamples = [];
             console.log(`[ChromaticEngine] Easy Calibrate – ${quietSec}s quiet → ${loudSec}s loud`);
-            this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnEasyCalibrationQuiet);
+            this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnEasyCalibrationQuiet);
         },
 
         StopCalibration() {
@@ -61,10 +61,10 @@
                 const chartData = await response.json();
                 this._chart = chartData;
                 console.log(`Successfully loaded chart! Tag: ${tag}, Song Name: ${this._chart.metadata.songName}`);
-                this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnChartLoaded, tag);
+                this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnChartLoaded, tag);
             } catch (error) {
                 console.error(`Error loading or parsing chart '${chartUrl}': ${error}`);
-                this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnChartFailed, tag);
+                this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnChartFailed, tag);
             }
         },
         ConfigureAudioMonitor(audioObjectName, analyserTag, thresholdDb) {

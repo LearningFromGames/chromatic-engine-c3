@@ -1,11 +1,11 @@
 "use strict";
 {
-	const PLUGIN_ID = "ChromaticV20_ChromaticEngine";
+	const PLUGIN_ID = "Chromatic_ChromaticEngine";
 	const PLUGIN_CATEGORY = "general";
 
 	const SDK = globalThis.SDK;
 
-	const PLUGIN_CLASS = SDK.Plugins.ChromaticV20_ChromaticEngine = class ChromaticEnginePlugin extends SDK.IPluginBase
+	const PLUGIN_CLASS = SDK.Plugins.Chromatic_ChromaticEngine = class ChromaticEnginePlugin extends SDK.IPluginBase
 	{
 		constructor()
 		{

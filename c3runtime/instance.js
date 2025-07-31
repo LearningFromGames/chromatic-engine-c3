@@ -2,7 +2,7 @@
 {
     const C3 = globalThis.C3;
 
-    C3.Plugins.ChromaticV20_ChromaticEngine.Instance = class ChromaticEngineInstance extends globalThis.ISDKInstanceBase {
+    C3.Plugins.Chromatic_ChromaticEngine.Instance = class ChromaticEngineInstance extends globalThis.ISDKInstanceBase {
         constructor() {
             super();
             this._runtime = this.runtime;
@@ -110,7 +110,7 @@
 
                 /* fire the Construct condition */
                 this._trigger(
-                    C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnAudioThresholdCrossed
+                    C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnAudioThresholdCrossed
                 );
             }
 
@@ -171,12 +171,12 @@
             if (diff > 2) {
                 this._trendState = 1;
                 if (oldTrend !== 1) {
-                    this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnCrescendo);
+                    this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnCrescendo);
                 }
             } else if (diff < -2) {
                 this._trendState = -1;
                 if (oldTrend !== -1) {
-                    this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnDecrescendo);
+                    this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnDecrescendo);
                 }
             } else {
                 this._trendState = 0;
@@ -228,7 +228,7 @@
                 if (this._calibrationPhase === 0 && elapsed >= this._easyQuietMs) {
                     this._calibrationPhase = 1;
                     this._calibrationStartTime = now;
-                    this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnEasyCalibrationLoud);
+                    this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnEasyCalibrationLoud);
                     return;
                 }
                 if (this._calibrationPhase === 1 && elapsed >= this._easyLoudMs) {
@@ -260,7 +260,7 @@
 
                 if (!this._quietSamples.length || !this._loudSamples.length) {
                     console.warn("[ChromaticEngine] Easy Cal failed: need both quiet and loud data");
-                    this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnCalibrationFailed);
+                    this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnCalibrationFailed);
                     return;
                 }
 
@@ -279,7 +279,7 @@
             const qArr = this._quietSamples.length ? this._quietSamples : this._calibrationSamples;
             const dyn = this._peakLevel - this._noiseFloor;
             if (dyn < 4 || !Number.isFinite(dyn)) {
-                this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnCalibrationFailed);
+                this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnCalibrationFailed);
                 return;
             }
 
@@ -288,7 +288,7 @@
             this._suggestedMinDb = this._noiseFloor;
             this._suggestedMaxDb = this._peakLevel;
 
-            this._trigger(C3.Plugins.ChromaticV20_ChromaticEngine.Cnds.OnCalibrationComplete);
+            this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnCalibrationComplete);
         }
 
 

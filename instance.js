@@ -1,7 +1,7 @@
 "use strict";
 {
 	const SDK = globalThis.SDK;
-	const PLUGIN_CLASS = SDK.Plugins.ChromaticV20_ChromaticEngine;
+	const PLUGIN_CLASS = SDK.Plugins.Chromatic_ChromaticEngine;
 
 	PLUGIN_CLASS.Instance = class ChromaticEngineInstance extends SDK.IInstanceBase
 	{

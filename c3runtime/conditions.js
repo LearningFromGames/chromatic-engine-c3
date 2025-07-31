@@ -1,7 +1,7 @@
 "use strict";
 {
 	const C3 = globalThis.C3;
-	C3.Plugins.ChromaticV20_ChromaticEngine.Cnds = {
+	C3.Plugins.Chromatic_ChromaticEngine.Cnds = {
 		OnAudioThresholdCrossed() {
 			return true;
 		},
