@@ -12,6 +12,10 @@
             this._loudSamples = [];
             console.log(`[ChromaticEngine] Starting ${duration}s calibration...`);
         },
+        SetThresholdPercentage(percentage) {
+            this._thresholdPercentage = Math.max(0.1, Math.min(0.9, percentage));
+            console.log(`[ChromaticEngine] Threshold percentage set to ${(this._thresholdPercentage * 100).toFixed(0)}%`);
+        },
         // ---------- Easy Calibrate ----------
         EasyCalibrate(quietSec = 1, loudSec = 2) {
             this._easyCalibrate = true;

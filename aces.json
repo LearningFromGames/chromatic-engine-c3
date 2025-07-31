@@ -90,6 +90,18 @@
 		],
 		"actions": [
 			{
+				"id": "set-threshold-percentage",
+				"scriptName": "SetThresholdPercentage",
+				"highlight": false,
+				"params": [
+					{
+						"id": "percentage",
+						"type": "number",
+						"initialValue": "0.5"
+					}
+				]
+			},
+			{
 				"id": "easy-calibrate",
 				"scriptName": "EasyCalibrate",
 				"highlight": true,

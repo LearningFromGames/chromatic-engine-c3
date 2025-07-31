@@ -87,6 +87,17 @@
 					}
 				},
 				"actions": {
+					"set-threshold-percentage": {
+						"list-name": "Set Threshold Percentage",
+						"display-text": "Set calibration threshold percentage to [b]{0}[/b]",
+						"description": "Sets where in the dynamic range to place the threshold (0.1-0.9, default 0.5)",
+						"params": {
+							"percentage": {
+								"name": "Percentage (0.1-0.9)",
+								"desc": "Where to place threshold in dynamic range. 0.5 = 50% (default), 0.7 = 70% (stricter)"
+							}
+						}
+					},
 					"easy-calibrate": {
 						"list-name": "Easy Calibrate",
 						"display-text": "Easy-calibrate (quiet {0}s → loud {1}s)",

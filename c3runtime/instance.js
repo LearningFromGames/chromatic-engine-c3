@@ -5,6 +5,7 @@
     C3.Plugins.Chromatic_ChromaticEngine.Instance = class ChromaticEngineInstance extends globalThis.ISDKInstanceBase {
         constructor() {
             super();
+            this._thresholdPercentage = 0.5;  // Default 50% into dynamic range
             this._runtime = this.runtime;
             this._version = "1.0.0.0";
             this._chart = null;
@@ -268,7 +269,7 @@
                 this._peakLevel = pct90(this._loudSamples);
 
                 const dyn = this._peakLevel - this._noiseFloor;
-                this._suggestedThreshold = this._noiseFloor + dyn * 0.35;   // 35 % into range
+                this._suggestedThreshold = this._noiseFloor + dyn * this._thresholdPercentage;
                 // continue to legacy logging + trigger below
             }
 
@@ -284,7 +285,7 @@
             }
 
 
-            this._suggestedThreshold = this._noiseFloor + dyn * 0.3;
+            this._suggestedThreshold = this._noiseFloor + dyn * this._thresholdPercentage;
             this._suggestedMinDb = this._noiseFloor;
             this._suggestedMaxDb = this._peakLevel;
 
