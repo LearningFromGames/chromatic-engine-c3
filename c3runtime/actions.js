@@ -178,10 +178,12 @@
             this._sustainedGraceDuration = duration;
         },
         PauseMonitoring() {
-            this._isPaused = true;
-            this._wasAboveThreshold = false;
-            this._timeAboveThreshold = 0;
-            this._sustainedInputTimer = 0;
+            PauseMonitoring() {
+                this._isPaused = true;
+                this._wasAboveThreshold = false;
+                this._sustainedInputTimer = 0;
+                this._sustainedGraceTimer = 0;  // Also reset grace timer
+            },
         },
         ResumeMonitoring() {
             this._isPaused = false;
