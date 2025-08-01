@@ -71,55 +71,52 @@
                 this._smoothingHistory = [];
             }
         },
-async LoadChart(chartUrl, tag) {
-    const projectFileUrl = await this._runtime.assets.getProjectFileUrl(chartUrl);
-    try {
-        const response = await fetch(projectFileUrl);
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const chartData = await response.json();
-        this._chart = chartData;
-        
-        /* === AUTO-DEBOUNCE === */
-        if (this._debounceMode === "auto"
-            && this._chart?.timing?.timingPoints?.length) {
-            const bpm = this._chart.timing.timingPoints[0].bpm;
-            this._debounceMs = this._computeDebounceFromBpm(bpm);
-            console.log(`[ChromaticEngine] Auto-set debounce to ${this._debounceMs} ms (BPM ${bpm})`);
-        }
-        /* === END AUTO-DEBOUNCE === */
+        async LoadChart(chartUrl, tag) {
+            const projectFileUrl = await this._runtime.assets.getProjectFileUrl(chartUrl);
+            try {
+                const response = await fetch(projectFileUrl);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const chartData = await response.json();
+                this._chart = chartData;
 
-        console.log(`Successfully loaded chart! Tag: ${tag}, Song Name: ${this._chart.metadata.songName}`);
-        this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnChartLoaded, tag);
-    } catch (error) {
-        console.error(`Error loading or parsing chart '${chartUrl}': ${error}`);
-        this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnChartFailed, tag);
-    }
-},
+                /* === AUTO-DEBOUNCE === */
+                if (this._debounceMode === "auto"
+                    && this._chart?.timing?.timingPoints?.length) {
+                    const bpm = this._chart.timing.timingPoints[0].bpm;
+                    this._debounceMs = this._computeDebounceFromBpm(bpm);
+                    console.log(`[ChromaticEngine] Auto-set debounce to ${this._debounceMs} ms (BPM ${bpm})`);
+                }
+                /* === END AUTO-DEBOUNCE === */
 
-// THIS GOES OUTSIDE/AFTER LoadChart, as its own action:
-SetDebounceBPM(bpm) {
-    // Treat this like "auto", but BPM supplied by the user
-    this._debounceMode = "manual";  // Changed from "auto" since user is setting it
-    this._manualBpm = Math.max(20, bpm);
-    this._debounceMs = this._computeDebounceFromBpm(bpm);
-
-    console.log(
-        `[ChromaticEngine] Debounce set from MANUAL BPM ${bpm} → ${this._debounceMs} ms`
-    );
-},
-
-// And add this new action too:
-SetDebounceMs(milliseconds) {
-    this._debounceMode = "manual";
-    this._debounceMs = Math.max(20, Math.min(300, milliseconds));
-    console.log(`[ChromaticEngine] Debounce set directly to ${this._debounceMs}ms`);
-},
-        SetDebounceMs(milliseconds) {
-            this._debounceMs = Math.max(20, Math.min(300, milliseconds));
-            console.log(`[ChromaticEngine] Debounce set to ${this._debounceMs}ms`);
+                console.log(`Successfully loaded chart! Tag: ${tag}, Song Name: ${this._chart.metadata.songName}`);
+                this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnChartLoaded, tag);
+            } catch (error) {
+                console.error(`Error loading or parsing chart '${chartUrl}': ${error}`);
+                this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnChartFailed, tag);
+            }
         },
+
+        // THIS GOES OUTSIDE/AFTER LoadChart, as its own action:
+        SetDebounceBPM(bpm) {
+            // Treat this like "auto", but BPM supplied by the user
+            this._debounceMode = "manual";  // Changed from "auto" since user is setting it
+            this._manualBpm = Math.max(20, bpm);
+            this._debounceMs = this._computeDebounceFromBpm(bpm);
+
+            console.log(
+                `[ChromaticEngine] Debounce set from MANUAL BPM ${bpm} → ${this._debounceMs} ms`
+            );
+        },
+
+        // And add this new action too:
+        SetDebounceMs(milliseconds) {
+            this._debounceMode = "manual";
+            this._debounceMs = Math.max(20, Math.min(300, milliseconds));
+            console.log(`[ChromaticEngine] Debounce set directly to ${this._debounceMs}ms`);
+        },
+
         ConfigureAudioMonitor(audioObjectName, analyserTag, thresholdDb) {
             this._audioThreshold = thresholdDb;
             console.log(`[ChromaticEngine] Audio monitor configured: threshold @ ${thresholdDb}dB`);
@@ -182,6 +179,9 @@ SetDebounceMs(milliseconds) {
         },
         PauseMonitoring() {
             this._isPaused = true;
+            this._wasAboveThreshold = false;
+            this._timeAboveThreshold = 0;
+            this._sustainedInputTimer = 0;
         },
         ResumeMonitoring() {
             this._isPaused = false;
