@@ -143,6 +143,56 @@
 				"expressionName": "IsSustainedInput",
 				"returnType": "number",
 				"params": []
+			},
+			{
+				"id": "get-input-history-count",
+				"expressionName": "GetInputHistoryCount",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-input-history-time",
+				"expressionName": "GetInputHistoryTime",
+				"returnType": "number",
+				"params": [
+					{
+						"id": "index",
+						"type": "number"
+					}
+				]
+			},
+			{
+				"id": "get-input-history-volume",
+				"expressionName": "GetInputHistoryVolume",
+				"returnType": "number",
+				"params": [
+					{
+						"id": "index",
+						"type": "number"
+					}
+				]
+			},
+			{
+				"id": "get-input-history-time-since-last",
+				"expressionName": "GetInputHistoryTimeSinceLast",
+				"returnType": "number",
+				"params": [
+					{
+						"id": "index",
+						"type": "number"
+					}
+				]
+			},
+			{
+				"id": "get-input-history-is-sustained",
+				"expressionName": "GetInputHistoryIsSustained",
+				"returnType": "number",
+				"params": [
+					{
+						"id": "index",
+						"type": "number"
+					}
+				]
 			}
 		]
 	},
@@ -373,6 +423,18 @@
 				]
 			},
 			{
+				"id": "set-debounce-ms",
+				"scriptName": "SetDebounceMs",
+				"highlight": true,
+				"params": [
+					{
+						"id": "milliseconds",
+						"type": "number",
+						"initialValue": "120"
+					}
+				]
+			},
+			{
 				"id": "log-input-latency",
 				"scriptName": "LogInputLatency",
 				"highlight": false,
@@ -404,6 +466,28 @@
 						"id": "level",
 						"type": "number",
 						"initialValue": "0.5"
+					}
+				]
+			},
+			{
+				"id": "set-volume-bands",
+				"scriptName": "SetVolumeBands",
+				"highlight": false,
+				"params": [
+					{
+						"id": "quiet-threshold",
+						"type": "number",
+						"initialValue": "-50"
+					},
+					{
+						"id": "medium-threshold",
+						"type": "number",
+						"initialValue": "-35"
+					},
+					{
+						"id": "loud-threshold",
+						"type": "number",
+						"initialValue": "-20"
 					}
 				]
 			}

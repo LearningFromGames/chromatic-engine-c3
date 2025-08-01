@@ -72,7 +72,9 @@
             this._trendWindowMs = 500;   // window length in milliseconds
             this._trendDiffDb = 2;     // required dB change
             this._trendWindowSamples = 30; // derived; updated each SetDynamicShiftDetector
-
+            // Input history for visualization
+            this._inputHistorySize = 20;
+            this._inputHistory = []; // Array of {time, volume, sustained}
             /* ––– Sustained-hold helpers ––– */
             this._sustainedThresholdMs = 150;   // already exists – leave
             this._sustainedActive = false; // true between start & end
@@ -131,6 +133,19 @@
                 }
 
                 this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnAudioThresholdCrossed);
+
+                // REPLACE THIS SECTION with enhanced version below
+                this._inputHistory.push({
+                    time: now,
+                    volume: this._audioLevel,
+                    sustained: false,
+                    timeSinceLast: this._inputHistory.length > 0 ?
+                        now - this._inputHistory[this._inputHistory.length - 1].time :
+                        -1
+                });
+                if (this._inputHistory.length > this._inputHistorySize) {
+                    this._inputHistory.shift();
+                }
             }
 
             /* remember state for next frame */

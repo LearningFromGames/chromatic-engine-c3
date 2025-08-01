@@ -99,6 +99,36 @@
 					}
 				},
 				"actions": {
+					"set-volume-bands": {
+    "list-name": "Set Volume Bands",
+    "display-text": "Set bands: quiet<[b]{0}[/b], medium<[b]{1}[/b], loud<[b]{2}[/b] dB",
+    "description": "Configure thresholds for GetVolumeBand expression",
+    "params": {
+        "quiet-threshold": {
+            "name": "Quiet threshold (dB)",
+            "desc": "Below this is 'silent' (default: -50)"
+        },
+        "medium-threshold": {
+            "name": "Medium threshold (dB)", 
+            "desc": "Below this is 'quiet' (default: -35)"
+        },
+        "loud-threshold": {
+            "name": "Loud threshold (dB)",
+            "desc": "Below this is 'medium', above is 'loud' (default: -20)"
+        }
+    }
+},
+					"set-debounce-ms": {
+						"list-name": "Set Debounce Time",
+						"display-text": "Set debounce to [b]{0}[/b] ms",
+						"description": "Set minimum time between triggers (20-300ms)",
+						"params": {
+							"milliseconds": {
+								"name": "Milliseconds",
+								"desc": "Time between triggers (20-300ms). Lower = faster response."
+							}
+						}
+					},
 					"set-threshold-percentage": {
 						"list-name": "Set Threshold Percentage",
 						"display-text": "Set calibration threshold percentage to [b]{0}[/b]",
@@ -265,6 +295,17 @@
 							}
 						}
 					},
+					"set-debounce-ms": {
+						"list-name": "Set Debounce Time",
+						"display-text": "Set debounce to [b]{0}[/b] ms",
+						"description": "Set minimum time between triggers (20-300ms)",
+						"params": {
+							"milliseconds": {
+								"name": "Milliseconds",
+								"desc": "Time between triggers (20-300ms). Lower = faster response."
+							}
+						}
+					},
 					"set-dynamic-shift-detector": {
 						"list-name": "Set Dynamic Shift Detector",
 						"display-text": "Set dynamic-shift window {0} ms, diff {1} dB",
@@ -308,6 +349,50 @@
 					}
 				},
 				"expressions": {
+					"get-input-history-count": {
+						"description": "Returns number of inputs in history (max 20).",
+						"translated-name": "GetInputHistoryCount"
+					},
+					"get-input-history-time": {
+						"description": "Returns seconds ago for input at index (0=newest).",
+						"translated-name": "GetInputHistoryTime",
+						"params": {
+							"index": {
+								"name": "Index",
+								"desc": "History index (0 = most recent)"
+							}
+						}
+					},
+					"get-input-history-volume": {
+						"description": "Returns volume in dB for input at index.",
+						"translated-name": "GetInputHistoryVolume",
+						"params": {
+							"index": {
+								"name": "Index",
+								"desc": "History index (0 = most recent)"
+							}
+						}
+					},
+					"get-input-history-time-since-last": {
+						"description": "Returns seconds between this input and previous (-1 for first input).",
+						"translated-name": "GetInputHistoryTimeSinceLast",
+						"params": {
+							"index": {
+								"name": "Index",
+								"desc": "History index (0 = most recent)"
+							}
+						}
+					},
+					"get-input-history-is-sustained": {
+						"description": "Returns 1 if input at index was sustained, 0 if not.",
+						"translated-name": "GetInputHistoryIsSustained",
+						"params": {
+							"index": {
+								"name": "Index",
+								"desc": "History index (0 = most recent)"
+							}
+						}
+					},
 					"get-calibration-progress": {
 						"description": "Returns Easy-Calibrate progress (0–1).",
 						"translated-name": "GetCalibrationProgress"

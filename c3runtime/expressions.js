@@ -107,6 +107,17 @@
 				return Math.min(1, elapsed / this._easyQuietMs) * 0.5;   // 0-0.5
 			return 0.5 + Math.min(1, elapsed / this._easyLoudMs) * 0.5;  // 0.5-1
 		},
+		GetInputHistoryCount() {
+			return this._inputHistory.length;
+		},
+		GetInputHistoryTime(index) {
+			if (index < 0 || index >= this._inputHistory.length) return -1;
+			return (performance.now() - this._inputHistory[index].time) / 1000;
+		},
+		GetInputHistoryVolume(index) {
+			if (index < 0 || index >= this._inputHistory.length) return -100;
+			return this._inputHistory[index].volume;
+		}
 
 	};
 }
