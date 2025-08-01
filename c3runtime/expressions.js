@@ -117,6 +117,26 @@
 		GetInputHistoryVolume(index) {
 			if (index < 0 || index >= this._inputHistory.length) return -100;
 			return this._inputHistory[index].volume;
+		},
+		GetConfiguredLowBin() {
+			return this._lowBin;
+		},
+
+		GetConfiguredHighBin() {
+			return this._highBin;
+		},
+
+		GetLastInputType() {
+			return this._lastInputType;
+		},
+
+		GetFrequencyBias() {
+			return this._frequencyBias;
+		},
+
+		GetInputHistoryType(index) {
+			if (index < 0 || index >= this._inputHistory.length) return "unknown";
+			return this._inputHistory[index].inputType || "unknown";
 		}
 
 	};

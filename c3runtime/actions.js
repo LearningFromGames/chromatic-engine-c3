@@ -188,6 +188,44 @@
         },
         SetAudioThreshold(db) {
             this._audioThreshold = db;
+        },
+        SetDetectionMode(mode) {
+            switch (mode) {
+                case "standard":
+                    this._lowBin = 20;
+                    this._highBin = 160;
+                    break;
+                case "percussion":
+                    this._lowBin = 40;
+                    this._highBin = 240;
+                    break;
+                case "vocal":
+                    this._lowBin = 8;
+                    this._highBin = 80;
+                    break;
+            }
+            this._detectionMode = mode;
+            console.log(`[ChromaticEngine] Detection mode set to ${mode}`);
+        },
+
+        AnalyzeFrequencyBias(lowFreq, highFreq) {
+            const lowEnergy = Math.max(0, lowFreq);
+            const highEnergy = Math.max(0, highFreq);
+            const total = lowEnergy + highEnergy;
+
+            if (total > 0.01) {
+                const highRatio = highEnergy / total;
+
+                if (highRatio > 0.7) {
+                    this._lastInputType = "clap";
+                } else if (highRatio < 0.3) {
+                    this._lastInputType = "voice";
+                } else {
+                    this._lastInputType = "mixed";
+                }
+
+                this._frequencyBias = highRatio;
+            }
         }
     };
 }

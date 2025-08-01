@@ -5,6 +5,12 @@
     C3.Plugins.Chromatic_ChromaticEngine.Instance = class ChromaticEngineInstance extends globalThis.ISDKInstanceBase {
         constructor() {
             super();
+            // Voice/clap detection
+            this._lastInputType = "unknown";
+            this._frequencyBias = 0;
+            this._lowBin = 20;
+            this._highBin = 160;
+            this._detectionMode = "standard";
             /* TIMING */
             this._debounceMs = 120;        // default when no chart
             this._debounceMode = "auto";     // "auto" | "manual"
@@ -141,7 +147,9 @@
                     sustained: false,
                     timeSinceLast: this._inputHistory.length > 0 ?
                         now - this._inputHistory[this._inputHistory.length - 1].time :
-                        -1
+                        -1,
+                    inputType: this._lastInputType,
+                    frequencyBias: this._frequencyBias
                 });
                 if (this._inputHistory.length > this._inputHistorySize) {
                     this._inputHistory.shift();

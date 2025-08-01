@@ -99,33 +99,48 @@
 					}
 				},
 				"actions": {
-					"set-volume-bands": {
-    "list-name": "Set Volume Bands",
-    "display-text": "Set bands: quiet<[b]{0}[/b], medium<[b]{1}[/b], loud<[b]{2}[/b] dB",
-    "description": "Configure thresholds for GetVolumeBand expression",
-    "params": {
-        "quiet-threshold": {
-            "name": "Quiet threshold (dB)",
-            "desc": "Below this is 'silent' (default: -50)"
-        },
-        "medium-threshold": {
-            "name": "Medium threshold (dB)", 
-            "desc": "Below this is 'quiet' (default: -35)"
-        },
-        "loud-threshold": {
-            "name": "Loud threshold (dB)",
-            "desc": "Below this is 'medium', above is 'loud' (default: -20)"
-        }
-    }
-},
-					"set-debounce-ms": {
-						"list-name": "Set Debounce Time",
-						"display-text": "Set debounce to [b]{0}[/b] ms",
-						"description": "Set minimum time between triggers (20-300ms)",
+					"set-detection-mode": {
+						"list-name": "Set Detection Mode",
+						"display-text": "Set detection mode to [b]{0}[/b]",
+						"description": "Choose voice/clap detection preset: standard, percussion, or vocal",
 						"params": {
-							"milliseconds": {
-								"name": "Milliseconds",
-								"desc": "Time between triggers (20-300ms). Lower = faster response."
+							"mode": {
+								"name": "Mode",
+								"desc": "standard = general use, percussion = drums/claps, vocal = singing"
+							}
+						}
+					},
+					"analyze-frequency-bias": {
+						"list-name": "Analyze Frequency Bias",
+						"display-text": "Analyze frequency bias (low: {0}, high: {1})",
+						"description": "Internal - called every tick with frequency data",
+						"params": {
+							"lowFreq": {
+								"name": "Low frequency energy",
+								"desc": "Energy in low frequency bin"
+							},
+							"highFreq": {
+								"name": "High frequency energy",
+								"desc": "Energy in high frequency bin"
+							}
+						}
+					},
+					"set-volume-bands": {
+						"list-name": "Set Volume Bands",
+						"display-text": "Set bands: quiet<[b]{0}[/b], medium<[b]{1}[/b], loud<[b]{2}[/b] dB",
+						"description": "Configure thresholds for GetVolumeBand expression",
+						"params": {
+							"quiet-threshold": {
+								"name": "Quiet threshold (dB)",
+								"desc": "Below this is 'silent' (default: -50)"
+							},
+							"medium-threshold": {
+								"name": "Medium threshold (dB)",
+								"desc": "Below this is 'quiet' (default: -35)"
+							},
+							"loud-threshold": {
+								"name": "Loud threshold (dB)",
+								"desc": "Below this is 'medium', above is 'loud' (default: -20)"
 							}
 						}
 					},
@@ -386,6 +401,32 @@
 					"get-input-history-is-sustained": {
 						"description": "Returns 1 if input at index was sustained, 0 if not.",
 						"translated-name": "GetInputHistoryIsSustained",
+						"params": {
+							"index": {
+								"name": "Index",
+								"desc": "History index (0 = most recent)"
+							}
+						}
+					},
+					"get-configured-low-bin": {
+						"description": "Returns the low frequency bin for current detection mode",
+						"translated-name": "GetConfiguredLowBin"
+					},
+					"get-configured-high-bin": {
+						"description": "Returns the high frequency bin for current detection mode",
+						"translated-name": "GetConfiguredHighBin"
+					},
+					"get-last-input-type": {
+						"description": "Returns 'voice', 'clap', 'mixed', or 'unknown'",
+						"translated-name": "GetLastInputType"
+					},
+					"get-frequency-bias": {
+						"description": "Returns 0-1 (0=low frequencies, 1=high frequencies)",
+						"translated-name": "GetFrequencyBias"
+					},
+					"get-input-history-type": {
+						"description": "Returns the input type for a historical input",
+						"translated-name": "GetInputHistoryType",
 						"params": {
 							"index": {
 								"name": "Index",

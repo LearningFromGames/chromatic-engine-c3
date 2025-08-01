@@ -235,6 +235,38 @@
 		],
 		"actions": [
 			{
+				"id": "set-detection-mode",
+				"scriptName": "SetDetectionMode",
+				"highlight": true,
+				"params": [
+					{
+						"id": "mode",
+						"type": "combo",
+						"items": [
+							"standard",
+							"percussion",
+							"vocal"
+						],
+						"initialValue": "standard"
+					}
+				]
+			},
+			{
+				"id": "analyze-frequency-bias",
+				"scriptName": "AnalyzeFrequencyBias",
+				"highlight": false,
+				"params": [
+					{
+						"id": "lowFreq",
+						"type": "number"
+					},
+					{
+						"id": "highFreq",
+						"type": "number"
+					}
+				]
+			},
+			{
 				"id": "easy-calibrate",
 				"scriptName": "EasyCalibrate",
 				"highlight": true,
@@ -301,6 +333,41 @@
 			}
 		],
 		"expressions": [
+			{
+				"id": "get-configured-low-bin",
+				"expressionName": "GetConfiguredLowBin",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-configured-high-bin",
+				"expressionName": "GetConfiguredHighBin",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-last-input-type",
+				"expressionName": "GetLastInputType",
+				"returnType": "string",
+				"params": []
+			},
+			{
+				"id": "get-frequency-bias",
+				"expressionName": "GetFrequencyBias",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-input-history-type",
+				"expressionName": "GetInputHistoryType",
+				"returnType": "string",
+				"params": [
+					{
+						"id": "index",
+						"type": "number"
+					}
+				]
+			},
 			{
 				"id": "get-calibration-progress",
 				"expressionName": "GetCalibrationProgress",
