@@ -64,6 +64,27 @@
                 }
                 const chartData = await response.json();
                 this._chart = chartData;
+                /* === AUTO-DEBOUNCE === */
+                if (this._debounceMode === "auto"
+                    && this._chart?.timing?.timingPoints?.length) {
+                    const bpm = this._chart.timing.timingPoints[0].bpm;
+                    this._debounceMs = this._computeDebounceFromBpm(bpm);
+                    console.log(`[ChromaticEngine] Auto-set debounce to ${this._debounceMs} ms (BPM ${bpm})`);
+                }
+                /* === END AUTO-DEBOUNCE === */
+                /* ===== Set BPM manually (re-computes debounce) ===== */
+                SetDebounceBPM(bpm)
+                {
+                    // Treat this like “auto”, but BPM supplied by the user
+                    this._debounceMode = "auto";
+                    this._manualBpm = Math.max(20, bpm);          // store if you need it later
+                    this._debounceMs = this._computeDebounceFromBpm(bpm);
+
+                    console.log(
+                        `[ChromaticEngine] Debounce set from MANUAL BPM ${bpm} → ${this._debounceMs} ms`
+                    );
+                }
+
                 console.log(`Successfully loaded chart! Tag: ${tag}, Song Name: ${this._chart.metadata.songName}`);
                 this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnChartLoaded, tag);
             } catch (error) {

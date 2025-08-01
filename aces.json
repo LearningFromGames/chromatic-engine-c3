@@ -261,6 +261,18 @@
 						"type": "string"
 					}
 				]
+			},
+			{
+				"id": "set-debounce-bpm",
+				"scriptName": "SetDebounceBPM",
+				"highlight": false,
+				"params": [
+					{
+						"id": "bpm",
+						"type": "number",
+						"initialValue": "120"
+					}
+				]
 			}
 		],
 		"expressions": [

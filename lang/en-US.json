@@ -241,6 +241,17 @@
 								"desc": "A unique tag to identify this chart load, e.g., \"level1\"."
 							}
 						}
+					},
+					"set-debounce-bpm": {
+						"list-name": "Set Debounce BPM",
+						"display-text": "Set debounce from BPM [b]{0}[/b]",
+						"description": "Manually recalculates the debounce interval from the given BPM.",
+						"params": {
+							"bpm": {
+								"name": "BPM",
+								"desc": "Beats per minute"
+							}
+						}
 					}
 				},
 				"expressions": {

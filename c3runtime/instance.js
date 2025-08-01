@@ -5,6 +5,11 @@
     C3.Plugins.Chromatic_ChromaticEngine.Instance = class ChromaticEngineInstance extends globalThis.ISDKInstanceBase {
         constructor() {
             super();
+            /* TIMING */
+            this._debounceMs = 120;        // default when no chart
+            this._debounceMode = "auto";     // "auto" | "manual"
+            this._tpIndex = 0;          // current timing-point index
+
             this._thresholdPercentage = 0.5;  // Default 50% into dynamic range
             this._runtime = this.runtime;
             this._version = "1.0.0.0";
@@ -70,6 +75,14 @@
         _release() {
             super._release();
         }
+        _computeDebounceFromBpm(bpm) {
+            // Quarter-note = 60000 / bpm
+            // 32nd-note  = quarter / 8  ( = 1/8 beat )
+            // Use 80 % of that for safety.
+            const d = (60000 / bpm) / 8 * 0.8;
+            // Clamp to sane limits
+            return Math.round(Math.max(20, Math.min(200, d)));
+        }
 
         _tick() {
             if (this._isPaused)
@@ -94,7 +107,9 @@
             const isAbove = this._audioLevel > (this._audioThreshold + 1);  // +1 dB
             const now = performance.now();
 
-            if (isAbove && !this._wasAboveThreshold && (now - this._lastTriggerTime) > 120) {
+
+            if (isAbove && !this._wasAboveThreshold && (now - this._lastTriggerTime) > this._debounceMs) {
+
                 /* record debounce timestamp */
                 this._lastTriggerTime = now;
 
