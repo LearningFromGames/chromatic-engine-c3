@@ -2,7 +2,7 @@
 {
     const C3 = globalThis.C3;
     C3.Plugins.Chromatic_ChromaticEngine.Acts = {
-        
+
         // Auto-calibration actions
         StartCalibration(duration = 3) {
             this._isCalibrating = true;
@@ -37,22 +37,22 @@
                 this._completeCalibration();
             }
         },
-SetDynamicShiftDetector(windowMs = 500, diffDb = 2) {
-    this._trendWindowMs   = Math.max(50, windowMs);    // clamp ≥ 50 ms
-    this._trendDiffDb     = Math.max(1,  diffDb);      // clamp ≥ 1 dB
-    this._recomputeTrendSamples();                     // recalc sample window
-},
+        SetDynamicShiftDetector(windowMs = 500, diffDb = 2) {
+            this._trendWindowMs = Math.max(50, windowMs);    // clamp ≥ 50 ms
+            this._trendDiffDb = Math.max(1, diffDb);      // clamp ≥ 1 dB
+            this._recomputeTrendSamples();                     // recalc sample window
+        },
 
-// ───── Sustained hold time in milliseconds ─────
-SetSustainedHoldTimeMs(ms = 150) {
-    this._sustainedThresholdMs = Math.max(30, ms);     // clamp ≥ 30 ms
-},
+        // ───── Sustained hold time in milliseconds ─────
+        SetSustainedHoldTimeMs(ms = 150) {
+            this._sustainedThresholdMs = Math.max(30, ms);     // clamp ≥ 30 ms
+        },
 
-// ───── Sustained hold time in musical beats ─────
-SetSustainedHoldTimeBeats(beats = 2, bpm = 120) {
-    const ms = (60000 / bpm) * beats;                  // beats → ms
-    this._sustainedThresholdMs = Math.max(30, ms);
-},
+        // ───── Sustained hold time in musical beats ─────
+        SetSustainedHoldTimeBeats(beats = 2, bpm = 120) {
+            const ms = (60000 / bpm) * beats;                  // beats → ms
+            this._sustainedThresholdMs = Math.max(30, ms);
+        },
         ApplySuggestedThreshold() {
             this._audioThreshold = this._suggestedThreshold;
             console.log(`[ChromaticEngine] Applied suggested threshold: ${this._suggestedThreshold.toFixed(1)} dB`);
@@ -71,42 +71,54 @@ SetSustainedHoldTimeBeats(beats = 2, bpm = 120) {
                 this._smoothingHistory = [];
             }
         },
-        async LoadChart(chartUrl, tag) {
-            const projectFileUrl = await this._runtime.assets.getProjectFileUrl(chartUrl);
-            try {
-                const response = await fetch(projectFileUrl);
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                const chartData = await response.json();
-                this._chart = chartData;
-                /* === AUTO-DEBOUNCE === */
-                if (this._debounceMode === "auto"
-                    && this._chart?.timing?.timingPoints?.length) {
-                    const bpm = this._chart.timing.timingPoints[0].bpm;
-                    this._debounceMs = this._computeDebounceFromBpm(bpm);
-                    console.log(`[ChromaticEngine] Auto-set debounce to ${this._debounceMs} ms (BPM ${bpm})`);
-                }
-                /* === END AUTO-DEBOUNCE === */
-                /* ===== Set BPM manually (re-computes debounce) ===== */
-                SetDebounceBPM(bpm)
-                {
-                    // Treat this like “auto”, but BPM supplied by the user
-                    this._debounceMode = "auto";
-                    this._manualBpm = Math.max(20, bpm);          // store if you need it later
-                    this._debounceMs = this._computeDebounceFromBpm(bpm);
+async LoadChart(chartUrl, tag) {
+    const projectFileUrl = await this._runtime.assets.getProjectFileUrl(chartUrl);
+    try {
+        const response = await fetch(projectFileUrl);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const chartData = await response.json();
+        this._chart = chartData;
+        
+        /* === AUTO-DEBOUNCE === */
+        if (this._debounceMode === "auto"
+            && this._chart?.timing?.timingPoints?.length) {
+            const bpm = this._chart.timing.timingPoints[0].bpm;
+            this._debounceMs = this._computeDebounceFromBpm(bpm);
+            console.log(`[ChromaticEngine] Auto-set debounce to ${this._debounceMs} ms (BPM ${bpm})`);
+        }
+        /* === END AUTO-DEBOUNCE === */
 
-                    console.log(
-                        `[ChromaticEngine] Debounce set from MANUAL BPM ${bpm} → ${this._debounceMs} ms`
-                    );
-                }
+        console.log(`Successfully loaded chart! Tag: ${tag}, Song Name: ${this._chart.metadata.songName}`);
+        this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnChartLoaded, tag);
+    } catch (error) {
+        console.error(`Error loading or parsing chart '${chartUrl}': ${error}`);
+        this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnChartFailed, tag);
+    }
+},
 
-                console.log(`Successfully loaded chart! Tag: ${tag}, Song Name: ${this._chart.metadata.songName}`);
-                this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnChartLoaded, tag);
-            } catch (error) {
-                console.error(`Error loading or parsing chart '${chartUrl}': ${error}`);
-                this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnChartFailed, tag);
-            }
+// THIS GOES OUTSIDE/AFTER LoadChart, as its own action:
+SetDebounceBPM(bpm) {
+    // Treat this like "auto", but BPM supplied by the user
+    this._debounceMode = "manual";  // Changed from "auto" since user is setting it
+    this._manualBpm = Math.max(20, bpm);
+    this._debounceMs = this._computeDebounceFromBpm(bpm);
+
+    console.log(
+        `[ChromaticEngine] Debounce set from MANUAL BPM ${bpm} → ${this._debounceMs} ms`
+    );
+},
+
+// And add this new action too:
+SetDebounceMs(milliseconds) {
+    this._debounceMode = "manual";
+    this._debounceMs = Math.max(20, Math.min(300, milliseconds));
+    console.log(`[ChromaticEngine] Debounce set directly to ${this._debounceMs}ms`);
+},
+        SetDebounceMs(milliseconds) {
+            this._debounceMs = Math.max(20, Math.min(300, milliseconds));
+            console.log(`[ChromaticEngine] Debounce set to ${this._debounceMs}ms`);
         },
         ConfigureAudioMonitor(audioObjectName, analyserTag, thresholdDb) {
             this._audioThreshold = thresholdDb;
@@ -114,24 +126,46 @@ SetSustainedHoldTimeBeats(beats = 2, bpm = 120) {
         },
         // ── Every-tick audio push (unit-safe) ─────────────────────────────
         SetAudioLevel(level) {
-            /* 1) Guard against NaN/∞ */
-            if (!Number.isFinite(level)) { this._audioLevel = -100; return; }
+            const MIN_DBFS = -100;
+            const MIN_AMPLITUDE = 1e-5; // This equals -100 dB
 
-            /* 2) Normal case: analyser already returns dBFS (≤0) */
-            if (level <= 0 && level >= -120)
-                this._audioLevel = level;
-
-            /* 3) Convenience: treat 0-1 as linear amplitude */
-            else if (level >= 0 && level <= 1)
-                this._audioLevel = 20 * Math.log10(Math.max(level, 1e-6));
-
-            /* 4) Anything else is nonsense → clamp & warn */
-            else {
-                console.warn(`[ChromaticEngine] Unexpected audio level ${level}; clamped`);
-                this._audioLevel = -100;
+            // Guard against weird values
+            if (!Number.isFinite(level)) {
+                this._audioLevel = MIN_DBFS;
+                return;
             }
 
-            /* 5) (leave the calibration-sampling block exactly as it is) */
+            // Smart detection: positive = amplitude, negative = dBFS
+            if (level > 0 && level <= 1) {
+                // It's amplitude! But clamp it first to avoid log10(0)
+                const safe = Math.max(level, MIN_AMPLITUDE);
+                this._audioLevel = 20 * Math.log10(safe);
+            }
+            else if (level === 0) {
+                // Silence = noise floor, not infinity!
+                this._audioLevel = MIN_DBFS;
+            }
+            else if (level <= 0 && level >= -120) {
+                // Already dBFS
+                this._audioLevel = level;
+            }
+            else {
+                console.warn(`[ChromaticEngine] Weird audio level: ${level}`);
+                this._audioLevel = MIN_DBFS;
+            }
+
+            // Final safety clamp
+            this._audioLevel = Math.max(MIN_DBFS, Math.min(0, this._audioLevel));
+
+            // Keep your existing calibration code here
+            if (this._isCalibrating && this._isReadyForAudioCheck) {
+                this._calibrationSamples.push(this._audioLevel);
+
+                if (this._easyCalibrate) {
+                    (this._calibrationPhase === 0 ? this._quietSamples : this._loudSamples)
+                        .push(this._audioLevel);
+                }
+            }
         },
         LogInputLatency() {
             if (this._lastTriggerTime === 0) {
