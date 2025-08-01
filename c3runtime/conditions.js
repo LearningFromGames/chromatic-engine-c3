@@ -23,7 +23,7 @@
 		IsCalibrating() {
 			return this._isCalibrating;
 		},
-		nSustainedInputStart() {              // fires once when hold begins
+		OnSustainedInputStart() {              // fires once when hold begins
 			return true;
 		},
 

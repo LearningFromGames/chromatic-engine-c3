@@ -15,7 +15,9 @@
 					}
 				},
 				"aceCategories": {
-					"custom": "Custom"
+					"rhythmic-detection": "Rhythmic Detection",
+					"rhythm-calibration": "Rhythm Calibration",
+					"rhythm-analysis": "Rhythm Analysis"
 				},
 				"conditions": {
 					"on-easycalibration-quiet": {
@@ -294,10 +296,15 @@
 						"display-text": "Set hold time {0} beats @ {1} BPM",
 						"description": "Converts beats to ms using the given BPM.",
 						"params": {
-  "beats": { "name": "Beats", "desc": "Number of beats to hold." },
-  "bpm":   { "name": "BPM",   "desc": "Tempo used to convert beats to milliseconds." }
-}
-
+							"beats": {
+								"name": "Beats",
+								"desc": "Number of beats to hold."
+							},
+							"bpm": {
+								"name": "BPM",
+								"desc": "Tempo used to convert beats to milliseconds."
+							}
+						}
 					}
 				},
 				"expressions": {

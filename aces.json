@@ -1,25 +1,23 @@
 ﻿{
-	"$schema": "../aces.schema.json",
-	"custom": {
+	"rhythmic-detection": {
 		"conditions": [
 			{
-				"id": "on-easycalibration-quiet",
-				"scriptName": "OnEasyCalibrationQuiet",
+				"id": "on-audio-threshold-crossed",
+				"scriptName": "OnAudioThresholdCrossed",
 				"isTrigger": true,
 				"highlight": true,
 				"params": []
 			},
 			{
-				"id": "on-easycalibration-loud",
-				"scriptName": "OnEasyCalibrationLoud",
+				"id": "on-sustained-input-start",
+				"scriptName": "OnSustainedInputStart",
 				"isTrigger": true,
-				"highlight": true,
 				"params": []
 			},
 			{
-				"id": "is-monitoring-paused",
-				"scriptName": "IsMonitoringPaused",
-				"highlight": false,
+				"id": "on-sustained-input-end",
+				"scriptName": "OnSustainedInputEnd",
+				"isTrigger": true,
 				"params": []
 			},
 			{
@@ -37,99 +35,13 @@
 				"params": []
 			},
 			{
-				"id": "on-audio-threshold-crossed",
-				"scriptName": "OnAudioThresholdCrossed",
-				"isTrigger": true,
-				"highlight": true,
-				"params": []
-			},
-			{
-				"id": "on-chart-loaded",
-				"scriptName": "OnChartLoaded",
-				"isTrigger": true,
+				"id": "is-monitoring-paused",
+				"scriptName": "IsMonitoringPaused",
 				"highlight": false,
-				"params": [
-					{
-						"id": "tag",
-						"type": "string"
-					}
-				]
-			},
-			{
-				"id": "on-chart-failed",
-				"scriptName": "OnChartFailed",
-				"isTrigger": true,
-				"highlight": false,
-				"params": [
-					{
-						"id": "tag",
-						"type": "string"
-					}
-				]
-			},
-			{
-				"id": "is-calibrating",
-				"scriptName": "IsCalibrating",
-				"highlight": false,
-				"params": []
-			},
-			{
-				"id": "on-calibration-complete",
-				"scriptName": "OnCalibrationComplete",
-				"isTrigger": true,
-				"highlight": true,
-				"params": []
-			},
-			{
-				"id": "on-calibration-failed",
-				"scriptName": "OnCalibrationFailed",
-				"isTrigger": true,
-				"highlight": true,
-				"params": []
-			},
-			{
-				"id": "on-sustained-input-start",
-				"scriptName": "OnSustainedInputStart",
-				"trigger": true,
-				"params": []
-			},
-			{
-				"id": "on-sustained-input-end",
-				"scriptName": "OnSustainedInputEnd",
-				"trigger": true,
 				"params": []
 			}
 		],
 		"actions": [
-			{
-				"id": "set-threshold-percentage",
-				"scriptName": "SetThresholdPercentage",
-				"highlight": false,
-				"params": [
-					{
-						"id": "percentage",
-						"type": "number",
-						"initialValue": "0.5"
-					}
-				]
-			},
-			{
-				"id": "easy-calibrate",
-				"scriptName": "EasyCalibrate",
-				"highlight": true,
-				"params": [
-					{
-						"id": "quiet-sec",
-						"type": "number",
-						"initialValue": "1"
-					},
-					{
-						"id": "loud-sec",
-						"type": "number",
-						"initialValue": "2"
-					}
-				]
-			},
 			{
 				"id": "set-sustained-grace-period",
 				"scriptName": "SetSustainedGracePeriod",
@@ -143,61 +55,9 @@
 				]
 			},
 			{
-				"id": "start-calibration",
-				"scriptName": "StartCalibration",
-				"highlight": true,
-				"params": [
-					{
-						"id": "duration",
-						"type": "number",
-						"initialValue": "3"
-					}
-				]
-			},
-			{
-				"id": "stop-calibration",
-				"scriptName": "StopCalibration",
-				"highlight": false,
-				"params": []
-			},
-			{
-				"id": "apply-suggested-threshold",
-				"scriptName": "ApplySuggestedThreshold",
-				"highlight": false,
-				"params": []
-			},
-			{
-				"id": "set-volume-range",
-				"scriptName": "SetVolumeRange",
-				"highlight": false,
-				"params": [
-					{
-						"id": "min-db",
-						"type": "number",
-						"initialValue": "-60"
-					},
-					{
-						"id": "max-db",
-						"type": "number",
-						"initialValue": "-20"
-					}
-				]
-			},
-			{
-				"id": "set-smoothing-level",
-				"scriptName": "SetSmoothingLevel",
-				"highlight": false,
-				"params": [
-					{
-						"id": "level",
-						"type": "number",
-						"initialValue": "0.5"
-					}
-				]
-			},
-			{
 				"id": "set-dynamic-shift-detector",
 				"scriptName": "SetDynamicShiftDetector",
+				"highlight": false,
 				"params": [
 					{
 						"id": "windowMs",
@@ -214,6 +74,7 @@
 			{
 				"id": "set-sustained-hold-time-ms",
 				"scriptName": "SetSustainedHoldTimeMs",
+				"highlight": false,
 				"params": [
 					{
 						"id": "ms",
@@ -225,6 +86,7 @@
 			{
 				"id": "set-sustained-hold-time-beats",
 				"scriptName": "SetSustainedHoldTimeBeats",
+				"highlight": false,
 				"params": [
 					{
 						"id": "beats",
@@ -249,6 +111,101 @@
 				"scriptName": "ResumeMonitoring",
 				"highlight": false,
 				"params": []
+			}
+		],
+		"expressions": [
+			{
+				"id": "is-audio-active",
+				"expressionName": "IsAudioActive",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-time-since-last-input",
+				"expressionName": "GetTimeSinceLastInput",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-input-frequency",
+				"expressionName": "GetInputFrequency",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-sustained-input-duration",
+				"expressionName": "GetSustainedInputDuration",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "is-sustained-input",
+				"expressionName": "IsSustainedInput",
+				"returnType": "number",
+				"params": []
+			}
+		]
+	},
+	"rhythm-calibration": {
+		"conditions": [
+			{
+				"id": "on-easycalibration-quiet",
+				"scriptName": "OnEasyCalibrationQuiet",
+				"isTrigger": true,
+				"highlight": true,
+				"params": []
+			},
+			{
+				"id": "on-easycalibration-loud",
+				"scriptName": "OnEasyCalibrationLoud",
+				"isTrigger": true,
+				"highlight": true,
+				"params": []
+			},
+			{
+				"id": "is-calibrating",
+				"scriptName": "IsCalibrating",
+				"highlight": false,
+				"params": []
+			},
+			{
+				"id": "on-calibration-complete",
+				"scriptName": "OnCalibrationComplete",
+				"isTrigger": true,
+				"highlight": true,
+				"params": []
+			},
+			{
+				"id": "on-calibration-failed",
+				"scriptName": "OnCalibrationFailed",
+				"isTrigger": true,
+				"highlight": false,
+				"params": []
+			}
+		],
+		"actions": [
+			{
+				"id": "easy-calibrate",
+				"scriptName": "EasyCalibrate",
+				"highlight": true,
+				"params": [
+					{
+						"id": "quiet-sec",
+						"type": "number",
+						"initialValue": "1"
+					},
+					{
+						"id": "loud-sec",
+						"type": "number",
+						"initialValue": "2"
+					}
+				]
+			},
+			{
+				"id": "apply-suggested-threshold",
+				"scriptName": "ApplySuggestedThreshold",
+				"highlight": true,
+				"params": []
 			},
 			{
 				"id": "set-audio-threshold",
@@ -263,15 +220,101 @@
 				]
 			},
 			{
-				"id": "log-input-latency",
-				"scriptName": "LogInputLatency",
-				"highlight": true,
+				"id": "start-calibration",
+				"scriptName": "StartCalibration",
+				"highlight": false,
+				"params": [
+					{
+						"id": "duration",
+						"type": "number",
+						"initialValue": "3"
+					}
+				]
+			},
+			{
+				"id": "stop-calibration",
+				"scriptName": "StopCalibration",
+				"highlight": false,
 				"params": []
 			},
 			{
+				"id": "set-threshold-percentage",
+				"scriptName": "SetThresholdPercentage",
+				"highlight": false,
+				"params": [
+					{
+						"id": "percentage",
+						"type": "number",
+						"initialValue": "0.5"
+					}
+				]
+			}
+		],
+		"expressions": [
+			{
+				"id": "get-calibration-progress",
+				"expressionName": "GetCalibrationProgress",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-noise-floor",
+				"expressionName": "GetNoiseFloor",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-peak-level",
+				"expressionName": "GetPeakLevel",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-suggested-threshold",
+				"expressionName": "GetSuggestedThreshold",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-dynamic-range",
+				"expressionName": "GetDynamicRange",
+				"returnType": "number",
+				"params": []
+			}
+		]
+	},
+	"rhythm-analysis": {
+		"conditions": [
+			{
+				"id": "on-chart-loaded",
+				"scriptName": "OnChartLoaded",
+				"isTrigger": true,
+				"highlight": false,
+				"params": [
+					{
+						"id": "tag",
+						"type": "string"
+					}
+				]
+			},
+			{
+				"id": "on-chart-failed",
+				"scriptName": "OnChartFailed",
+				"isTrigger": true,
+				"highlight": false,
+				"params": [
+					{
+						"id": "tag",
+						"type": "string"
+					}
+				]
+			}
+		],
+		"actions": [
+			{
 				"id": "set-audio-level",
 				"scriptName": "SetAudioLevel",
-				"highlight": false,
+				"highlight": true,
 				"params": [
 					{
 						"id": "level",
@@ -283,7 +326,7 @@
 			{
 				"id": "configure-audio-monitor",
 				"scriptName": "ConfigureAudioMonitor",
-				"highlight": true,
+				"highlight": false,
 				"params": [
 					{
 						"id": "audio-object-name",
@@ -328,69 +371,44 @@
 						"initialValue": "120"
 					}
 				]
+			},
+			{
+				"id": "log-input-latency",
+				"scriptName": "LogInputLatency",
+				"highlight": false,
+				"params": []
+			},
+			{
+				"id": "set-volume-range",
+				"scriptName": "SetVolumeRange",
+				"highlight": false,
+				"params": [
+					{
+						"id": "min-db",
+						"type": "number",
+						"initialValue": "-60"
+					},
+					{
+						"id": "max-db",
+						"type": "number",
+						"initialValue": "-20"
+					}
+				]
+			},
+			{
+				"id": "set-smoothing-level",
+				"scriptName": "SetSmoothingLevel",
+				"highlight": false,
+				"params": [
+					{
+						"id": "level",
+						"type": "number",
+						"initialValue": "0.5"
+					}
+				]
 			}
 		],
 		"expressions": [
-			{
-				"id": "is-audio-active",
-				"expressionName": "IsAudioActive",
-				"returnType": "number",
-				"params": []
-			},
-			{
-				"id": "get-calibration-progress",
-				"expressionName": "GetCalibrationProgress",
-				"returnType": "number",
-				"params": []
-			},
-			{
-				"id": "get-time-since-last-input",
-				"expressionName": "GetTimeSinceLastInput",
-				"returnType": "number",
-				"params": []
-			},
-			{
-				"id": "get-input-frequency",
-				"expressionName": "GetInputFrequency",
-				"returnType": "number",
-				"params": []
-			},
-			{
-				"id": "get-sustained-input-duration",
-				"expressionName": "GetSustainedInputDuration",
-				"returnType": "number",
-				"params": []
-			},
-			{
-				"id": "is-sustained-input",
-				"expressionName": "IsSustainedInput",
-				"returnType": "number",
-				"params": []
-			},
-			{
-				"id": "get-noise-floor",
-				"expressionName": "GetNoiseFloor",
-				"returnType": "number",
-				"params": []
-			},
-			{
-				"id": "get-peak-level",
-				"expressionName": "GetPeakLevel",
-				"returnType": "number",
-				"params": []
-			},
-			{
-				"id": "get-suggested-threshold",
-				"expressionName": "GetSuggestedThreshold",
-				"returnType": "number",
-				"params": []
-			},
-			{
-				"id": "get-dynamic-range",
-				"expressionName": "GetDynamicRange",
-				"returnType": "number",
-				"params": []
-			},
 			{
 				"id": "get-normalized-volume",
 				"expressionName": "GetNormalizedVolume",
