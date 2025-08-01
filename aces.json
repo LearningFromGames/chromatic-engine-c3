@@ -86,6 +86,18 @@
 				"isTrigger": true,
 				"highlight": true,
 				"params": []
+			},
+			{
+				"id": "on-sustained-input-start",
+				"scriptName": "OnSustainedInputStart",
+				"trigger": true,
+				"params": []
+			},
+			{
+				"id": "on-sustained-input-end",
+				"scriptName": "OnSustainedInputEnd",
+				"trigger": true,
+				"params": []
 			}
 		],
 		"actions": [
@@ -180,6 +192,49 @@
 						"id": "level",
 						"type": "number",
 						"initialValue": "0.5"
+					}
+				]
+			},
+			{
+				"id": "set-dynamic-shift-detector",
+				"scriptName": "SetDynamicShiftDetector",
+				"params": [
+					{
+						"id": "windowMs",
+						"type": "number",
+						"initialValue": "500"
+					},
+					{
+						"id": "diffDb",
+						"type": "number",
+						"initialValue": "2"
+					}
+				]
+			},
+			{
+				"id": "set-sustained-hold-time-ms",
+				"scriptName": "SetSustainedHoldTimeMs",
+				"params": [
+					{
+						"id": "ms",
+						"type": "number",
+						"initialValue": "150"
+					}
+				]
+			},
+			{
+				"id": "set-sustained-hold-time-beats",
+				"scriptName": "SetSustainedHoldTimeBeats",
+				"params": [
+					{
+						"id": "beats",
+						"type": "number",
+						"initialValue": "2"
+					},
+					{
+						"id": "bpm",
+						"type": "number",
+						"initialValue": "120"
 					}
 				]
 			},

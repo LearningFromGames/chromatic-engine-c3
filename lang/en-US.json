@@ -84,6 +84,16 @@
 								"desc": "The tag of the chart that failed to load."
 							}
 						}
+					},
+					"on-sustained-input-start": {
+						"list-name": "On Sustained Input Start",
+						"display-text": "On sustained input start",
+						"description": "Triggers when a sustained input begins."
+					},
+					"on-sustained-input-end": {
+						"list-name": "On Sustained Input End",
+						"display-text": "On sustained input end",
+						"description": "Triggers when a sustained input ends."
 					}
 				},
 				"actions": {
@@ -252,6 +262,42 @@
 								"desc": "Beats per minute"
 							}
 						}
+					},
+					"set-dynamic-shift-detector": {
+						"list-name": "Set Dynamic Shift Detector",
+						"display-text": "Set dynamic-shift window {0} ms, diff {1} dB",
+						"description": "Window (ms) and dB change used for Crescendo / Decrescendo.",
+						"params": {
+							"windowMs": {
+								"name": "Window (ms)",
+								"desc": "Length of analysis window."
+							},
+							"diffDb": {
+								"name": "Diff (dB)",
+								"desc": "Minimum dB change to trigger."
+							}
+						}
+					},
+					"set-sustained-hold-time-ms": {
+						"list-name": "Set Hold Time (ms)",
+						"display-text": "Set hold time {0} ms",
+						"description": "Minimum above-threshold time to count as a hold.",
+						"params": {
+							"ms": {
+								"name": "Milliseconds",
+								"desc": "Hold time above threshold, in ms."
+							}
+						}
+					},
+					"set-sustained-hold-time-beats": {
+						"list-name": "Set Hold Time (beats)",
+						"display-text": "Set hold time {0} beats @ {1} BPM",
+						"description": "Converts beats to ms using the given BPM.",
+						"params": {
+  "beats": { "name": "Beats", "desc": "Number of beats to hold." },
+  "bpm":   { "name": "BPM",   "desc": "Tempo used to convert beats to milliseconds." }
+}
+
 					}
 				},
 				"expressions": {

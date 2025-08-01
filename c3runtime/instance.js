@@ -68,6 +68,15 @@
             this._calibrationPhase = 0;      // 0 = quiet, 1 = loud
             this._easyQuietMs = 1000;    // default 1 s
             this._easyLoudMs = 2000;    // default 2 s
+            /* ––– Dynamic-shift (crescendo) defaults ––– */
+            this._trendWindowMs = 500;   // window length in milliseconds
+            this._trendDiffDb = 2;     // required dB change
+            this._trendWindowSamples = 30; // derived; updated each SetDynamicShiftDetector
+
+            /* ––– Sustained-hold helpers ––– */
+            this._sustainedThresholdMs = 150;   // already exists – leave
+            this._sustainedActive = false; // true between start & end
+            this._recomputeTrendSamples();
 
 
         }
@@ -88,75 +97,72 @@
             if (this._isPaused)
                 return;
 
-            /* ── dt bookkeeping ───────────────────────────────────────── */
+            /* dt bookkeeping */
             const dt = this._runtime.dt;
             const dtMs = dt * 1000;
 
-            /* ── 500 ms start-up delay so we don’t fire on init noise ─── */
+            /* 500 ms start-up delay to ignore init noise */
             if (!this._isReadyForAudioCheck) {
                 this._initializationTimer = Math.max(0, this._initializationTimer - dtMs);
                 if (this._initializationTimer <= 0) {
                     this._isReadyForAudioCheck = true;
                     console.log("[ChromaticEngine] Audio monitoring is now active.");
-                    this._wasAboveThreshold = true;       // prevent first-tick trigger
+                    this._wasAboveThreshold = true;          // block first rise
                 }
-                return;                                   // wait until ready
+                return;
             }
 
-            /* ── Hysteresis (+1 dB) & 120 ms debounce test ────────────── */
-            const isAbove = this._audioLevel > (this._audioThreshold + 1);  // +1 dB
+            /* Hysteresis (+1 dB) + debounce */
+            const isAbove = this._audioLevel > (this._audioThreshold + 1);
             const now = performance.now();
 
-
-            if (isAbove && !this._wasAboveThreshold && (now - this._lastTriggerTime) > this._debounceMs) {
-
-                /* record debounce timestamp */
+            if (isAbove && !this._wasAboveThreshold &&
+                (now - this._lastTriggerTime) > this._debounceMs) {
                 this._lastTriggerTime = now;
 
-                /* original bookkeeping — needed by expressions */
+                /* bookkeeping for expressions */
                 this._lastInputTime = now;
                 this._lastInputVolume = this._audioLevel;
 
                 this._inputTimeHistory.push(now);
                 while (this._inputTimeHistory.length &&
-                    now - this._inputTimeHistory[0] > 2000)      // keep 2 s history
-                {
+                    now - this._inputTimeHistory[0] > 2000) {
                     this._inputTimeHistory.shift();
                 }
 
-                /* fire the Construct condition */
-                this._trigger(
-                    C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnAudioThresholdCrossed
-                );
+                this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnAudioThresholdCrossed);
             }
 
             /* remember state for next frame */
             this._wasAboveThreshold = isAbove;
 
-            /* ── NEW: sustained-input & volume-history bookkeeping ────── */
+            /* sustained-input timers */
             if (isAbove) {
-                /* we’re above threshold — count up sustained timer */
                 this._sustainedInputTimer += dtMs;
-                this._sustainedGraceTimer = this._sustainedGraceDuration;  // reset grace
-            } else {
-                /* we’re below threshold — run grace-period countdown */
-                if (this._sustainedInputTimer > 0) {
-                    this._sustainedGraceTimer -= dtMs;
-                    if (this._sustainedGraceTimer <= 0)
-                        this._sustainedInputTimer = 0;          // drop sustained flag
-                }
+                this._sustainedGraceTimer = this._sustainedGraceDuration;
+            }
+            else if (this._sustainedInputTimer > 0) {
+                this._sustainedGraceTimer -= dtMs;
+                if (this._sustainedGraceTimer <= 0)
+                    this._sustainedInputTimer = 0;
             }
 
-            /* push current level into volume-history ring for trend tests */
-            /* push current level into volume-history ring for trend tests */
+            /* hold start / end triggers */
+            const wasActive = this._sustainedActive;
+            this._sustainedActive = (this._sustainedInputTimer >= this._sustainedThresholdMs);
+
+            if (this._sustainedActive && !wasActive)
+                this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnSustainedInputStart);
+
+            if (!this._sustainedActive && wasActive)
+                this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnSustainedInputEnd);
+
+            /* push level into history for trend tests */
             this._volumeHistory.push(this._audioLevel);
-            if (this._volumeHistory.length > 30)
-                this._volumeHistory.shift();   // keep last 30 samples
+            if (this._volumeHistory.length > this._trendWindowSamples)
+                this._volumeHistory.shift();
 
-
-            // ( _updateVolumeTrend() will pop old samples later )
-
-            /* ── call helper updaters (unchanged) ─────────────────────── */
+            /* helpers */
             if (this._sustainedInputTimer > 0 || this._volumeHistory.length > 0)
                 this._updateVolumeTrend();
 
@@ -164,40 +170,54 @@
             this._updateCalibration();
         }
 
+        _recomputeTrendSamples() {
+            const dtMs = (this._runtime ? this._runtime.dt * 1000 : 16.67);
+            this._trendWindowSamples = Math.max(1, Math.round(this._trendWindowMs / dtMs));
+        }
+
         _updateVolumeTrend() {
-            const HISTORY_LENGTH = 30;
-            if (this._volumeHistory.length > HISTORY_LENGTH) {
+            /* Sync sample count with current windowMs */
+            this._recomputeTrendSamples();
+            const HISTORY_LENGTH = this._trendWindowSamples;   // derived sample count
+
+            /* Keep just the most-recent HISTORY_LENGTH samples */
+            if (this._volumeHistory.length > HISTORY_LENGTH)
                 this._volumeHistory = this._volumeHistory.slice(-HISTORY_LENGTH);
-            }
+
+            /* Not enough data yet → reset state & exit */
             if (this._volumeHistory.length < HISTORY_LENGTH) {
-                if (this._trendState !== 0) {
+                if (this._trendState !== 0)
                     this._trendState = 0;
-                }
                 return;
             }
-            const firstHalf = this._volumeHistory.slice(0, Math.floor(HISTORY_LENGTH / 2));
-            const secondHalf = this._volumeHistory.slice(Math.floor(HISTORY_LENGTH / 2));
-            if (firstHalf.length === 0 || secondHalf.length === 0) {
-                return;
-            }
-            const avgFirst = firstHalf.reduce((a, b) => a + b, 0) / firstHalf.length;
-            const avgSecond = secondHalf.reduce((a, b) => a + b, 0) / secondHalf.length;
+
+            /* Split window in half and compare averages */
+            const half = HISTORY_LENGTH >> 1;                  // same as /2
+            const firstHalf = this._volumeHistory.slice(0, half);
+            const secondHalf = this._volumeHistory.slice(half);
+
+            const avgFirst = firstHalf.reduce((a, b) => a + b, 0) / half;
+            const avgSecond = secondHalf.reduce((a, b) => a + b, 0) / half;
             const diff = avgSecond - avgFirst;
+
             const oldTrend = this._trendState;
-            if (diff > 2) {
-                this._trendState = 1;
-                if (oldTrend !== 1) {
+            const thresh = this._trendDiffDb;                // adjustable dB
+
+            if (diff > thresh) {
+                this._trendState = 1;                          // crescendo
+                if (oldTrend !== 1)
                     this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnCrescendo);
-                }
-            } else if (diff < -2) {
-                this._trendState = -1;
-                if (oldTrend !== -1) {
+            }
+            else if (diff < -thresh) {
+                this._trendState = -1;                         // decrescendo
+                if (oldTrend !== -1)
                     this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnDecrescendo);
-                }
-            } else {
+            }
+            else {
                 this._trendState = 0;
             }
         }
+
         _updateSmoothing() {
             if (this._smoothingLevel === 0) {
                 this._smoothedLevel = this._audioLevel;

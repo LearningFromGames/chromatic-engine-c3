@@ -23,7 +23,13 @@
 		IsCalibrating() {
 			return this._isCalibrating;
 		},
+		nSustainedInputStart() {              // fires once when hold begins
+			return true;
+		},
 
+		OnSustainedInputEnd() {                // fires once when hold ends
+			return true;
+		},
 		OnCalibrationComplete() {
 			return true; // Trigger
 		},

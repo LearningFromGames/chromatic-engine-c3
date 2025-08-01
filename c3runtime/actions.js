@@ -2,6 +2,7 @@
 {
     const C3 = globalThis.C3;
     C3.Plugins.Chromatic_ChromaticEngine.Acts = {
+        
         // Auto-calibration actions
         StartCalibration(duration = 3) {
             this._isCalibrating = true;
@@ -36,7 +37,22 @@
                 this._completeCalibration();
             }
         },
+SetDynamicShiftDetector(windowMs = 500, diffDb = 2) {
+    this._trendWindowMs   = Math.max(50, windowMs);    // clamp ≥ 50 ms
+    this._trendDiffDb     = Math.max(1,  diffDb);      // clamp ≥ 1 dB
+    this._recomputeTrendSamples();                     // recalc sample window
+},
 
+// ───── Sustained hold time in milliseconds ─────
+SetSustainedHoldTimeMs(ms = 150) {
+    this._sustainedThresholdMs = Math.max(30, ms);     // clamp ≥ 30 ms
+},
+
+// ───── Sustained hold time in musical beats ─────
+SetSustainedHoldTimeBeats(beats = 2, bpm = 120) {
+    const ms = (60000 / bpm) * beats;                  // beats → ms
+    this._sustainedThresholdMs = Math.max(30, ms);
+},
         ApplySuggestedThreshold() {
             this._audioThreshold = this._suggestedThreshold;
             console.log(`[ChromaticEngine] Applied suggested threshold: ${this._suggestedThreshold.toFixed(1)} dB`);
