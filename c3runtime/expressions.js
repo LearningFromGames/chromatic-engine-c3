@@ -137,7 +137,10 @@
 		GetInputHistoryType(index) {
 			if (index < 0 || index >= this._inputHistory.length) return "unknown";
 			return this._inputHistory[index].inputType || "unknown";
-		}
+		},
+		GetCurrentSlope() {
+			return this._currentSlope || 0;
+		},
 
 	};
 }

@@ -106,7 +106,12 @@
 						"params": {
 							"mode": {
 								"name": "Mode",
-								"desc": "standard = general use, percussion = drums/claps, vocal = singing"
+								"desc": "standard = general use, percussion = drums/claps, vocal = singing",
+								"items": {
+									"standard": "Standard",
+									"percussion": "Percussion",
+									"vocal": "Vocal"
+								}
 							}
 						}
 					},
@@ -141,6 +146,25 @@
 							"loud-threshold": {
 								"name": "Loud threshold (dB)",
 								"desc": "Below this is 'medium', above is 'loud' (default: -20)"
+							}
+						}
+					},
+					"set-slope-detection": {
+						"list-name": "Set Slope Detection",
+						"display-text": "Set slope detection to [b]{0}[/b], threshold [b]{1}[/b] dB/s",
+						"description": "Enable onset detection based on rate of amplitude change",
+						"params": {
+							"enabled": {
+								"name": "Enabled",
+								"desc": "Enable or disable slope-based detection",
+								"items": {
+									"disabled": "Disabled",
+									"enabled": "Enabled"
+								}
+							},
+							"threshold": {
+								"name": "Threshold (dB/s)",
+								"desc": "Rate of change to trigger (5-50, default 15)"
 							}
 						}
 					},
@@ -262,25 +286,6 @@
 							"level": {
 								"name": "Level (amplitude 0–1 or dBFS ≤ 0)",
 								"desc": "Pass 0–1 amplitude (auto-converted) or a negative decibel value (≤ 0 dBFS)."
-							}
-						}
-					},
-					"configure-audio-monitor": {
-						"list-name": "Configure Audio Monitor",
-						"display-text": "Monitor [b]{0}[/b] tag [b]{1}[/b] threshold [b]{2}[/b]dB",
-						"description": "Sets up audio level monitoring for triggering events",
-						"params": {
-							"audio-object-name": {
-								"name": "Audio Object Name",
-								"desc": "Name of the Audio object (usually 'Audio')"
-							},
-							"analyser-tag": {
-								"name": "Analyser Tag",
-								"desc": "Tag name for the analyser (e.g. 'mic')"
-							},
-							"threshold-db": {
-								"name": "Threshold (dB)",
-								"desc": "Decibel trigger level, e.g. -35."
 							}
 						}
 					},
@@ -423,6 +428,10 @@
 					"get-frequency-bias": {
 						"description": "Returns 0-1 (0=low frequencies, 1=high frequencies)",
 						"translated-name": "GetFrequencyBias"
+					},
+					"get-current-slope": {
+						"description": "Returns the current rate of amplitude change in dB/second",
+						"translated-name": "GetCurrentSlope"
 					},
 					"get-input-history-type": {
 						"description": "Returns the input type for a historical input",

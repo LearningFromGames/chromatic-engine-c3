@@ -5,6 +5,13 @@
     C3.Plugins.Chromatic_ChromaticEngine.Instance = class ChromaticEngineInstance extends globalThis.ISDKInstanceBase {
         constructor() {
             super();
+            // Slope-based onset detection
+            this._previousLevel = -100;  // Last frame's audio level
+            this._slopeThreshold = 15;   // dB/second rise to trigger
+            this._slopeHistory = [];     // Recent slopes for smoothing
+            this._slopeHistorySize = 3;  // Average over 3 frames
+            this._useSlopeDetection = false;  // Feature flag
+            this._currentSlope = 0;       // Current calculated slope
             // Voice/clap detection
             this._lastInputType = "unknown";
             this._frequencyBias = 0;
@@ -14,7 +21,7 @@
             /* TIMING */
             this._debounceMs = 120;        // default when no chart
             this._debounceMode = "auto";     // "auto" | "manual"
-            this._tpIndex = 0;          // current timing-point index
+
 
             this._thresholdPercentage = 0.5;  // Default 50% into dynamic range
             this._runtime = this.runtime;
@@ -44,7 +51,7 @@
             this._calibrationStartTime = 0;
             this._calibrationDuration = 3000; // 3 seconds default
             this._calibrationSamples = [];
-            this._calibrationSampleCounter = 0;
+
             this._noiseFloor = -60;
             this._peakLevel = -60;
             this._suggestedThreshold = -40;
@@ -61,9 +68,8 @@
             this._quietSamples = [];
             this._loudSamples = [];
             // ----- Auto-calibration state -----
-            this._quietDurMs = 2000;      // 2 s default
-            this._loudDurMs = 3000;      // 3 s default
-            this._phase = "idle";    // "idle" | "quiet" | "loud"
+
+
             this._suggestedMinDb = -60;
             this._suggestedMaxDb = -20;
 
@@ -122,9 +128,20 @@
 
             /* Hysteresis (+1 dB) + debounce */
             const isAbove = this._audioLevel > (this._audioThreshold + 1);
+            // Also check slope trigger
+            let slopeTrigger = false;
+            if (this._useSlopeDetection && this._currentSlope !== undefined) {
+                // Trigger if:
+                // 1. Slope exceeds threshold (sharp attack)
+                // 2. We're at least within 20dB of threshold (avoid noise)
+                // 3. We're not already above threshold (avoid double-triggers)
+                slopeTrigger = this._currentSlope > this._slopeThreshold &&
+                    this._audioLevel > (this._audioThreshold - 20) &&
+                    !isAbove;
+            }
             const now = performance.now();
 
-            if (isAbove && !this._wasAboveThreshold &&
+            if ((isAbove || slopeTrigger) && !this._wasAboveThreshold &&
                 (now - this._lastTriggerTime) > this._debounceMs) {
                 this._lastTriggerTime = now;
 
@@ -133,6 +150,10 @@
                 this._lastInputVolume = this._audioLevel;
 
                 this._inputTimeHistory.push(now);
+                // Log what triggered it (useful for debugging)
+                if (slopeTrigger && !isAbove) {
+                    console.log(`[ChromaticEngine] Slope trigger! Slope: ${this._currentSlope.toFixed(1)} dB/s`);
+                }
                 while (this._inputTimeHistory.length &&
                     now - this._inputTimeHistory[0] > 2000) {
                     this._inputTimeHistory.shift();

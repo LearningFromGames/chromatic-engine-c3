@@ -42,6 +42,13 @@
             this._trendDiffDb = Math.max(1, diffDb);      // clamp ≥ 1 dB
             this._recomputeTrendSamples();                     // recalc sample window
         },
+        SetSlopeDetection(enabled, threshold) {
+            this._useSlopeDetection = (enabled === "enabled");
+            if (threshold !== undefined) {
+                this._slopeThreshold = Math.max(5, Math.min(50, threshold));
+            }
+            console.log(`[ChromaticEngine] Slope detection: ${this._useSlopeDetection ? 'ON' : 'OFF'}, threshold: ${this._slopeThreshold} dB/s`);
+        },
 
         // ───── Sustained hold time in milliseconds ─────
         SetSustainedHoldTimeMs(ms = 150) {
@@ -117,10 +124,7 @@
             console.log(`[ChromaticEngine] Debounce set directly to ${this._debounceMs}ms`);
         },
 
-        ConfigureAudioMonitor(audioObjectName, analyserTag, thresholdDb) {
-            this._audioThreshold = thresholdDb;
-            console.log(`[ChromaticEngine] Audio monitor configured: threshold @ ${thresholdDb}dB`);
-        },
+
         // ── Every-tick audio push (unit-safe) ─────────────────────────────
         SetAudioLevel(level) {
             const MIN_DBFS = -100;
@@ -153,7 +157,27 @@
 
             // Final safety clamp
             this._audioLevel = Math.max(MIN_DBFS, Math.min(0, this._audioLevel));
+            // Calculate slope (rate of change)
+            if (this._isReadyForAudioCheck && this._useSlopeDetection) {
+                const dt = this._runtime.dt;
+                if (dt > 0 && this._previousLevel > -100) {
+                    const slope = (this._audioLevel - this._previousLevel) / dt;
 
+                    // Add to history for smoothing
+                    this._slopeHistory.push(slope);
+                    if (this._slopeHistory.length > this._slopeHistorySize) {
+                        this._slopeHistory.shift();
+                    }
+
+                    // Calculate average slope
+                    const avgSlope = this._slopeHistory.reduce((a, b) => a + b, 0) / this._slopeHistory.length;
+
+                    // Store for threshold checking in _tick()
+                    this._currentSlope = avgSlope;
+                }
+            }
+
+            this._previousLevel = this._audioLevel;
             // Keep your existing calibration code here
             if (this._isCalibrating && this._isReadyForAudioCheck) {
                 this._calibrationSamples.push(this._audioLevel);
@@ -177,13 +201,13 @@
         SetSustainedGracePeriod(duration) {
             this._sustainedGraceDuration = duration;
         },
-        PauseMonitoring() {
+
             PauseMonitoring() {
                 this._isPaused = true;
                 this._wasAboveThreshold = false;
                 this._sustainedInputTimer = 0;
                 this._sustainedGraceTimer = 0;  // Also reset grace timer
-            },
+            
         },
         ResumeMonitoring() {
             this._isPaused = false;

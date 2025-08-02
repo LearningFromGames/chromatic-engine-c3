@@ -330,6 +330,27 @@
 						"initialValue": "0.5"
 					}
 				]
+			},
+			{
+				"id": "set-slope-detection",
+				"scriptName": "SetSlopeDetection",
+				"highlight": true,
+				"params": [
+					{
+						"id": "enabled",
+						"type": "combo",
+						"items": [
+							"disabled",
+							"enabled"
+						],
+						"initialValue": "disabled"
+					},
+					{
+						"id": "threshold",
+						"type": "number",
+						"initialValue": "15"
+					}
+				]
 			}
 		],
 		"expressions": [
@@ -441,28 +462,6 @@
 				]
 			},
 			{
-				"id": "configure-audio-monitor",
-				"scriptName": "ConfigureAudioMonitor",
-				"highlight": false,
-				"params": [
-					{
-						"id": "audio-object-name",
-						"type": "string",
-						"initialValue": "\"Audio\""
-					},
-					{
-						"id": "analyser-tag",
-						"type": "string",
-						"initialValue": "\"mic\""
-					},
-					{
-						"id": "threshold-db",
-						"type": "number",
-						"initialValue": "-35"
-					}
-				]
-			},
-			{
 				"id": "load-chart",
 				"scriptName": "LoadChart",
 				"highlight": true,
@@ -560,6 +559,12 @@
 			}
 		],
 		"expressions": [
+			{
+				"id": "get-current-slope",
+				"expressionName": "GetCurrentSlope",
+				"returnType": "number",
+				"params": []
+			},
 			{
 				"id": "get-normalized-volume",
 				"expressionName": "GetNormalizedVolume",
