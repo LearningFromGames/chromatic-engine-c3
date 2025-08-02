@@ -141,6 +141,19 @@
 		GetCurrentSlope() {
 			return this._currentSlope || 0;
 		},
+		// Inside C3.Plugins.Chromatic_ChromaticEngine.Exps = {
+		// Add these:
 
+		GetLatencyOffset() {
+			return this._latencyOffset || 0;
+		},
+
+		GetLastInputSlope() {
+			return this._lastInputSlope || 0;
+		},
+
+		GetLastInputIsFlam() {
+			return this._lastInputIsFlam || 0;
+		}
 	};
 }

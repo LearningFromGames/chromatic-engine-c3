@@ -202,12 +202,81 @@
             this._sustainedGraceDuration = duration;
         },
 
-            PauseMonitoring() {
-                this._isPaused = true;
-                this._wasAboveThreshold = false;
-                this._sustainedInputTimer = 0;
-                this._sustainedGraceTimer = 0;  // Also reset grace timer
-            
+        PauseMonitoring() {
+            this._isPaused = true;
+            this._wasAboveThreshold = false;
+            this._sustainedInputTimer = 0;
+            this._sustainedGraceTimer = 0;  // Also reset grace timer
+
+        },
+        // Inside C3.Plugins.Chromatic_ChromaticEngine.Acts = {
+        // Add these new actions:
+
+        FastTriggerMode(enable) {
+            this._fastTriggerMode = !!enable;
+        },
+
+        SetDebounceMode(mode) {
+            this._debounceMode = mode;
+        },
+
+        EnableAdaptiveThreshold(enable) {
+            this._adaptiveThreshEnabled = !!enable;
+        },
+
+        SetQuietTime(ms) {
+            const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+            this._quietTimeMs = clamp(ms, 200, 10000);
+        },
+
+        SetNoiseSample(ms) {
+            const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+            this._noiseSampleMs = clamp(ms, 200, 10000);
+        },
+
+        EnableFlamDetection(enable) {
+            this._flamDetectEnabled = !!enable;
+        },
+
+        SetFlamWindow(ms) {
+            const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+            this._flamWindowMs = clamp(ms, 10, 200);
+        },
+
+        SetTypeCutoff(hz) {
+            const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+            this._typeCutoffHz = clamp(hz, 300, 4000);
+        },
+
+        SetLatencyOffset(ms) {
+            this._latencyOffset = ms;
+        },
+
+        SetMode(mode) {
+            switch (mode) {
+                case "fast":
+                    this.FastTriggerMode(true);
+                    this.SetDebounceMode("soft");
+                    this._debounceMs = 20;
+                    this._useSlopeDetection = true;
+                    this._slopeThreshold = 10;
+                    break;
+
+                case "analyze":
+                    this.FastTriggerMode(false);
+                    this.SetDebounceMode("strict");
+                    this._debounceMs = 120;
+                    this._useSlopeDetection = true;
+                    this._slopeThreshold = 20;
+                    break;
+
+                default: // smooth
+                    this.FastTriggerMode(false);
+                    this.SetDebounceMode("strict");
+                    this._debounceMs = 100;
+                    this._useSlopeDetection = false;
+                    this._slopeThreshold = 15;
+            }
         },
         ResumeMonitoring() {
             this._isPaused = false;

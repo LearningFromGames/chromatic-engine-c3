@@ -130,6 +130,137 @@
 							}
 						}
 					},
+					"fast-trigger-mode": {
+						"list-name": "Fast trigger mode",
+						"display-text": "Fast trigger mode: [b]{0}[/b]",
+						"description": "Enables immediate triggering on slope detection",
+						"params": {
+							"enable": {
+								"name": "Enable",
+								"desc": "Enable or disable fast trigger mode",
+								"items": {
+									"disabled": "Disabled",
+									"enabled": "Enabled"
+								}
+							}
+						}
+					},
+					"set-debounce-mode": {
+						"list-name": "Set debounce mode",
+						"display-text": "Set debounce mode to [b]{0}[/b]",
+						"description": "Strict = normal debounce, Soft = allows different input types",
+						"params": {
+							"mode": {
+								"name": "Mode",
+								"desc": "Choose debounce behavior",
+								"items": {
+									"strict": "Strict",
+									"soft": "Soft"
+								}
+							}
+						}
+					},
+					"set-preset-mode": {
+						"list-name": "Set preset mode",
+						"display-text": "Set preset to [b]{0}[/b]",
+						"description": "Fast = gaming, Smooth = general, Analyze = precise",
+						"params": {
+							"mode": {
+								"name": "Mode",
+								"desc": "Choose a preset configuration",
+								"items": {
+									"fast": "Fast",
+									"smooth": "Smooth",
+									"analyze": "Analyze"
+								}
+							}
+						}
+					},
+					"enable-adaptive-threshold": {
+						"list-name": "Enable adaptive threshold",
+						"display-text": "Adaptive threshold: [b]{0}[/b]",
+						"description": "Automatically adjusts to changing background noise",
+						"params": {
+							"enable": {
+								"name": "Enable",
+								"desc": "Enable or disable adaptive threshold",
+								"items": {
+									"disabled": "Disabled",
+									"enabled": "Enabled"
+								}
+							}
+						}
+					},
+					"set-quiet-time": {
+						"list-name": "Set quiet time",
+						"display-text": "Set quiet time to [b]{0}[/b] ms",
+						"description": "How long to wait before recalibrating noise floor",
+						"params": {
+							"ms": {
+								"name": "Milliseconds",
+								"desc": "Quiet time in milliseconds (200-10000)"
+							}
+						}
+					},
+					"set-noise-sample": {
+						"list-name": "Set noise sample window",
+						"display-text": "Set noise sample window to [b]{0}[/b] ms",
+						"description": "How long to sample when measuring noise floor",
+						"params": {
+							"ms": {
+								"name": "Milliseconds",
+								"desc": "Sample window in milliseconds (200-10000)"
+							}
+						}
+					},
+					"enable-flam-detection": {
+						"list-name": "Enable flam detection",
+						"display-text": "Flam detection: [b]{0}[/b]",
+						"description": "Detects rapid double-hits (like drum flams)",
+						"params": {
+							"enable": {
+								"name": "Enable",
+								"desc": "Enable or disable flam detection",
+								"items": {
+									"disabled": "Disabled",
+									"enabled": "Enabled"
+								}
+							}
+						}
+					},
+					"set-flam-window": {
+						"list-name": "Set flam window",
+						"display-text": "Set flam window to [b]{0}[/b] ms",
+						"description": "Maximum time between hits to count as a flam",
+						"params": {
+							"ms": {
+								"name": "Milliseconds",
+								"desc": "Flam window in milliseconds (10-200)"
+							}
+						}
+					},
+					"set-type-cutoff": {
+						"list-name": "Set type cutoff",
+						"display-text": "Set type cutoff to [b]{0}[/b] Hz",
+						"description": "Frequency threshold for voice/clap detection",
+						"params": {
+							"hz": {
+								"name": "Frequency (Hz)",
+								"desc": "Cutoff frequency in Hz (300-4000)"
+							}
+						}
+					},
+					"set-latency-offset": {
+						"list-name": "Set latency offset",
+						"display-text": "Set latency offset to [b]{0}[/b] ms",
+						"description": "Compensate for system audio latency",
+						"params": {
+							"ms": {
+								"name": "Milliseconds",
+								"desc": "Latency offset in milliseconds"
+							}
+						}
+					},
 					"set-volume-bands": {
 						"list-name": "Set Volume Bands",
 						"display-text": "Set bands: quiet<[b]{0}[/b], medium<[b]{1}[/b], loud<[b]{2}[/b] dB",
@@ -425,6 +556,14 @@
 						"description": "Returns 'voice', 'clap', 'mixed', or 'unknown'",
 						"translated-name": "GetLastInputType"
 					},
+					"get-current-level": {
+						"description": "Returns the current audio level in dB (real-time)",
+						"translated-name": "GetCurrentLevel"
+					},
+					"get-current-threshold": {
+						"description": "Returns the current threshold in dB (real-time)",
+						"translated-name": "GetCurrentThreshold"
+					},
 					"get-frequency-bias": {
 						"description": "Returns 0-1 (0=low frequencies, 1=high frequencies)",
 						"translated-name": "GetFrequencyBias"
@@ -442,6 +581,18 @@
 								"desc": "History index (0 = most recent)"
 							}
 						}
+					},
+					"get-latency-offset": {
+						"description": "Returns the current latency offset in milliseconds",
+						"translated-name": "GetLatencyOffset"
+					},
+					"get-last-input-slope": {
+						"description": "Returns the rate of change (dB/s) of the last triggered input",
+						"translated-name": "GetLastInputSlope"
+					},
+					"get-last-input-flam": {
+						"description": "Returns 1 if the last input was a flam, 0 otherwise",
+						"translated-name": "GetLastInputIsFlam"
 					},
 					"get-calibration-progress": {
 						"description": "Returns Easy-Calibrate progress (0–1).",

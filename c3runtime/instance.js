@@ -6,6 +6,26 @@
         constructor() {
             super();
             // Slope-based onset detection
+            this._lastInputSlope = 0;
+            this._lastInputIsFlam = 0;
+            this._lastTriggerType = "";
+            this._recentLevels = [];
+            // ── v1.5 FLAGS & TUNABLES ─────────────────────────────────
+            this._flamWindowMs = DEFAULT_FLAM_WINDOW_MS;
+            this._quietTimeMs = DEFAULT_QUIET_TIME_MS;
+            this._noiseSampleMs = DEFAULT_NOISE_SAMPLE_MS;
+            this._typeCutoffHz = DEFAULT_TYPE_CUTOFF_HZ;
+
+            this._fastTriggerMode = false;
+            this._debounceMode = "strict";
+            this._latencyOffset = 30;
+            this._adaptiveThreshEnabled = true;
+            this._flamDetectEnabled = true;
+
+            this._pendingFlam = false;  // NEW (for flam pre‑flag)
+            this._noiseRecalcTimer = 0;      // NEW (for adaptive threshold)
+            // ───────────────────────────────────────────────────────────
+
             this._previousLevel = -100;  // Last frame's audio level
             this._slopeThreshold = 15;   // dB/second rise to trigger
             this._slopeHistory = [];     // Recent slopes for smoothing
@@ -114,7 +134,7 @@
             /* dt bookkeeping */
             const dt = this._runtime.dt;
             const dtMs = dt * 1000;
-
+            const slope = (this._audioLevel - this._previousLevel) / dtSeconds;
             /* 500 ms start-up delay to ignore init noise */
             if (!this._isReadyForAudioCheck) {
                 this._initializationTimer = Math.max(0, this._initializationTimer - dtMs);
@@ -127,33 +147,28 @@
             }
 
             /* Hysteresis (+1 dB) + debounce */
-            const isAbove = this._audioLevel > (this._audioThreshold + 1);
-            // Also check slope trigger
-            let slopeTrigger = false;
-            if (this._useSlopeDetection && this._currentSlope !== undefined) {
-                // Trigger if:
-                // 1. Slope exceeds threshold (sharp attack)
-                // 2. We're at least within 20dB of threshold (avoid noise)
-                // 3. We're not already above threshold (avoid double-triggers)
-                slopeTrigger = this._currentSlope > this._slopeThreshold &&
-                    this._audioLevel > (this._audioThreshold - 20) &&
-                    !isAbove;
-            }
+            const isAboveThreshold = this._audioLevel > (this._audioThreshold + 1);
             const now = performance.now();
 
-            if ((isAbove || slopeTrigger) && !this._wasAboveThreshold &&
-                (now - this._lastTriggerTime) > this._debounceMs) {
-                this._lastTriggerTime = now;
+            // ── FastTrigger & Soft Debounce (v1.5) ────────────────────
+            const slopeTrigger = this._useSlopeDetection && slope > this._slopeThreshold;
+            const fastBypass = this._fastTriggerMode && slopeTrigger;
+            const timeSinceLast = now - this._lastTriggerTime;
+            let debounceLocked = timeSinceLast < this._debounceMs;
+            if (this._debounceMode === "soft" &&
+                this._lastInputType !== this._lastTriggerType)
+                debounceLocked = false;
+            const hitNow = (isAboveThreshold || slopeTrigger) && !this._wasAboveThreshold;
+            if (hitNow && (!debounceLocked || fastBypass)) {
+                this._lastInputSlope = slope;
+                this._lastInputIsFlam = this._pendingFlam ? 1 : 0;
+                this._pendingFlam = false;
 
                 /* bookkeeping for expressions */
                 this._lastInputTime = now;
                 this._lastInputVolume = this._audioLevel;
 
                 this._inputTimeHistory.push(now);
-                // Log what triggered it (useful for debugging)
-                if (slopeTrigger && !isAbove) {
-                    console.log(`[ChromaticEngine] Slope trigger! Slope: ${this._currentSlope.toFixed(1)} dB/s`);
-                }
                 while (this._inputTimeHistory.length &&
                     now - this._inputTimeHistory[0] > 2000) {
                     this._inputTimeHistory.shift();
@@ -161,7 +176,10 @@
 
                 this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnAudioThresholdCrossed);
 
-                // REPLACE THIS SECTION with enhanced version below
+                this._lastTriggerType = this._lastInputType;
+                this._lastTriggerTime = now;
+
+                // Keep the input history push
                 this._inputHistory.push({
                     time: now,
                     volume: this._audioLevel,
@@ -176,6 +194,16 @@
                     this._inputHistory.shift();
                 }
             }
+            // ── Flam Pre‑Flag ─────────────────────────────────────────
+            if (this._flamDetectEnabled && !this._pendingFlam) {
+                if (timeSinceLast < this._flamWindowMs &&
+                    isAboveThreshold && !this._wasAboveThreshold) {
+                    this._pendingFlam = true;
+                }
+            }
+            // ───────────────────────────────────────────────────────────
+
+            // ───────────────────────────────────────────────────────────
 
             /* remember state for next frame */
             this._wasAboveThreshold = isAbove;
@@ -212,6 +240,8 @@
 
             this._updateSmoothing();
             this._updateCalibration();
+            this._adaptiveThresholdUpdate(dt);
+
         }
 
         _recomputeTrendSamples() {
@@ -386,12 +416,46 @@
             return "loud";
         }
 
+        // Add this as a method in your instance class (not using proto syntax)
+        _adaptiveThresholdUpdate(dtMs) {
+            if (!this._adaptiveThreshEnabled) return;
 
+            const now = performance.now();
+            const idle = now - this._lastTriggerTime;
+
+            if (idle > this._quietTimeMs) {
+                this._noiseRecalcTimer += dtMs;
+
+                if (this._noiseRecalcTimer >= this._noiseSampleMs) {
+                    const newFloor = this._median(this._recentLevels);
+                    if (Math.abs(newFloor - this._noiseFloor) > 2) {
+                        this._noiseFloor = newFloor;
+                        this._audioThreshold =
+                            newFloor + (this._peakLevel - newFloor) * this._thresholdPercentage;
+                    }
+                    this._noiseRecalcTimer = 0;
+                }
+            }
+            else {
+                this._noiseRecalcTimer = 0;
+            }
+        }
+
+        // Add this helper method too (as a class method)
+        _median(arr) {
+            if (arr.length === 0) return 0;
+            const sorted = arr.slice().sort((a, b) => a - b);
+            const mid = Math.floor(sorted.length / 2);
+            return sorted.length % 2 !== 0
+                ? sorted[mid]
+                : (sorted[mid - 1] + sorted[mid]) / 2;
+        }
 
         _saveToJson() {
             return {};
         }
 
         _loadFromJson(o) { }
+        
     };
 }
