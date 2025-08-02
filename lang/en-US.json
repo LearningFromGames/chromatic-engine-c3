@@ -6,12 +6,24 @@
 		"plugins": {
 			"chromatic_chromaticengine": {
 				"name": "Chromatic Engine",
-				"description": "The core engine for The Chromatic Lands.",
-				"help-url": "https://www.construct.net",
+				"description": "The Comprehensive Rhythmic Mic Input Plugin",
+				"help-url": "https://www.chromaticengine.dev",
 				"properties": {
-					"test-property": {
-						"name": "Test property",
-						"desc": "A test number property. Displayed by 'Alert' action."
+					"flam-window": {
+						"name": "Flam window (ms)",
+						"desc": "Maximum gap between hits to merge as a flam (10-200)"
+					},
+					"quiet-time": {
+						"name": "Quiet time (ms)",
+						"desc": "How long to wait before recalibrating noise floor (200-10000)"
+					},
+					"noise-sample": {
+						"name": "Noise sample window (ms)",
+						"desc": "Length of ambient sample for noise floor (200-10000)"
+					},
+					"type-cutoff": {
+						"name": "Type cutoff (Hz)",
+						"desc": "Frequency split point for clap vs voice detection (300-4000)"
 					}
 				},
 				"aceCategories": {
