@@ -53,11 +53,10 @@
             this._audioThreshold = -40;
             this._audioLevel = -60;
             this._wasAboveThreshold = false;
-            this._initializationTimer = 500; // Using milliseconds now for easier clamping
+            this._initializationTimer = 100; // Minimal 100ms startup delay
             this._isReadyForAudioCheck = false;
             this._initializationCompleteTime = 0; // Add this line
             this._initializationCompleteTime = 0;
-            this._ignoreFirstTriggers = 1;
             this._isPaused = false;
             this._lastTriggerTime = 0;
             this._lastInputTime = -1;
@@ -178,26 +177,10 @@
                 debounceLocked = false;
             // Add a minimum time before first trigger to prevent startup false positives
             // In the _tick() method, around line 135-180
-            const hasBeenActiveEnough = (now - this._initializationCompleteTime) > 1000; // 1 second after init
+            const hasBeenActiveEnough = (now - this._initializationCompleteTime) > 100; // Minimal 100ms after init
             const hitNow = (isAboveThreshold || slopeTrigger) && !this._wasAboveThreshold;
 
-            // Debug logging for trigger detection
-            if (isAboveThreshold && !this._wasAboveThreshold && this._ignoreFirstTriggers === 0) {
-                console.log(`[ChromaticEngine] Potential trigger detected: level=${this._audioLevel.toFixed(1)}dB, threshold=${this._audioThreshold.toFixed(1)}dB`);
-            }
-
-            // Check if we're still in the ignore phase
-            if (this._ignoreFirstTriggers > 0 && hitNow && hasBeenActiveEnough) {
-                this._ignoreFirstTriggers--;
-                console.log(`[ChromaticEngine] Ignoring startup trigger #${1 - this._ignoreFirstTriggers}`);
-                // If we've finished ignoring, reset the state to allow proper detection
-                if (this._ignoreFirstTriggers === 0) {
-                    console.log(`[ChromaticEngine] Startup ignore phase complete, ready for real triggers`);
-                    // Reset state to ensure we can detect the next threshold crossing
-                    this._wasAboveThreshold = isAboveThreshold; // Set to current state instead of false
-                    this._lastTriggerTime = 0;
-                }
-            } else if (hitNow && (!debounceLocked || fastBypass) && hasBeenActiveEnough && this._ignoreFirstTriggers === 0) {
+            if (hitNow && (!debounceLocked || fastBypass) && hasBeenActiveEnough) {
                 // Process the actual trigger
                 this._lastInputSlope = this._currentSlope;
                 this._lastInputIsFlam = this._pendingFlam ? 1 : 0;
@@ -232,7 +215,9 @@
                 if (this._inputHistory.length > this._inputHistorySize) {
                     this._inputHistory.shift();
                 }
-            }// ── Flam Pre‑Flag ─────────────────────────────────────────
+            }
+
+            // ── Flam Pre‑Flag ─────────────────────────────────────────
             if (this._flamDetectEnabled && !this._pendingFlam) {
                 if (timeSinceLast < this._flamWindowMs &&
                     isAboveThreshold && !this._wasAboveThreshold) {
@@ -241,10 +226,9 @@
             }
             // ... later in the method ...
             /* remember state for next frame */
-            // Only update state after ignore phase is complete
-            if (this._ignoreFirstTriggers === 0) {
-                this._wasAboveThreshold = isAboveThreshold;
-            }
+
+            // Always update state
+            this._wasAboveThreshold = isAboveThreshold;
 
             /* sustained-input timers */
             if (isAboveThreshold) {
