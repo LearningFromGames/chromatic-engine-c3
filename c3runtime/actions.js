@@ -62,6 +62,16 @@
         },
         ApplySuggestedThreshold() {
             this._audioThreshold = this._suggestedThreshold;
+            // Reset all relevant state for clean start
+            this._wasAboveThreshold = false;
+            this._lastTriggerTime = 0;
+            this._pendingFlam = false;
+            this._sustainedInputTimer = 0;
+            this._sustainedGraceTimer = 0;
+            this._sustainedActive = false;
+            this._recentLevels = [];
+            this._slopeHistory = [];
+            this._volumeHistory = [];
             console.log(`[ChromaticEngine] Applied suggested threshold: ${this._suggestedThreshold.toFixed(1)} dB`);
         },
 
@@ -157,6 +167,15 @@
 
             // Final safety clamp
             this._audioLevel = Math.max(MIN_DBFS, Math.min(0, this._audioLevel));
+
+            // Track recent levels for adaptive threshold
+            if (this._isReadyForAudioCheck) {
+                this._recentLevels.push(this._audioLevel);
+                if (this._recentLevels.length > 100) {
+                    this._recentLevels.shift();
+                }
+            }
+
             // Calculate slope (rate of change)
             if (this._isReadyForAudioCheck && this._useSlopeDetection) {
                 const dt = this._runtime.dt;
@@ -213,7 +232,7 @@
         // Add these new actions:
 
         FastTriggerMode(enable) {
-            this._fastTriggerMode = !!enable;
+            this._fastTriggerMode = (enable === "enabled");
         },
 
         SetDebounceMode(mode) {
@@ -221,7 +240,7 @@
         },
 
         EnableAdaptiveThreshold(enable) {
-            this._adaptiveThreshEnabled = !!enable;
+            this._adaptiveThreshEnabled = (enable === "enabled");
         },
 
         SetQuietTime(ms) {
@@ -235,7 +254,7 @@
         },
 
         EnableFlamDetection(enable) {
-            this._flamDetectEnabled = !!enable;
+            this._flamDetectEnabled = (enable === "enabled");
         },
 
         SetFlamWindow(ms) {
@@ -255,7 +274,7 @@
         SetMode(mode) {
             switch (mode) {
                 case "fast":
-                    this.FastTriggerMode(true);
+                    this.FastTriggerMode("enabled");
                     this.SetDebounceMode("soft");
                     this._debounceMs = 20;
                     this._useSlopeDetection = true;
@@ -263,7 +282,7 @@
                     break;
 
                 case "analyze":
-                    this.FastTriggerMode(false);
+                    this.FastTriggerMode("disabled");
                     this.SetDebounceMode("strict");
                     this._debounceMs = 120;
                     this._useSlopeDetection = true;
@@ -271,7 +290,7 @@
                     break;
 
                 default: // smooth
-                    this.FastTriggerMode(false);
+                    this.FastTriggerMode("disabled");
                     this.SetDebounceMode("strict");
                     this._debounceMs = 100;
                     this._useSlopeDetection = false;
@@ -321,6 +340,11 @@
 
                 this._frequencyBias = highRatio;
             }
+        },
+        SetVolumeBands(quietThreshold, mediumThreshold, loudThreshold) {
+            this._quietThreshold = quietThreshold;
+            this._mediumThreshold = mediumThreshold;
+            this._loudThreshold = loudThreshold;
         }
     };
 }

@@ -1,7 +1,10 @@
 "use strict";
 {
     const C3 = globalThis.C3;
-
+    const DEFAULT_FLAM_WINDOW_MS = 50;
+    const DEFAULT_QUIET_TIME_MS = 2000;
+    const DEFAULT_NOISE_SAMPLE_MS = 1000;
+    const DEFAULT_TYPE_CUTOFF_HZ = 1000;
     C3.Plugins.Chromatic_ChromaticEngine.Instance = class ChromaticEngineInstance extends globalThis.ISDKInstanceBase {
         constructor() {
             super();
@@ -40,7 +43,7 @@
             this._detectionMode = "standard";
             /* TIMING */
             this._debounceMs = 120;        // default when no chart
-            this._debounceMode = "auto";     // "auto" | "manual"
+
 
 
             this._thresholdPercentage = 0.5;  // Default 50% into dynamic range
@@ -62,9 +65,22 @@
             this._sustainedGraceDuration = 75;
             this._sustainedGraceTimer = 0;
             this._volumeHistory = [];
+            // Volume band thresholds
+            this._quietThreshold = -50;
+            this._mediumThreshold = -35;
+            this._loudThreshold = -20;
+
+            // For adaptive threshold
+
             this._trendState = 0;
+            // READ PROPERTIES FROM EDITOR
             const properties = this._getInitProperties();
-            if (properties) { }
+            if (properties && properties.length >= 4) {
+                this._flamWindowMs = properties[0] || DEFAULT_FLAM_WINDOW_MS;
+                this._quietTimeMs = properties[1] || DEFAULT_QUIET_TIME_MS;
+                this._noiseSampleMs = properties[2] || DEFAULT_NOISE_SAMPLE_MS;
+                this._typeCutoffHz = properties[3] || DEFAULT_TYPE_CUTOFF_HZ;
+            }
             this._setTicking(true);
             // Auto-calibration properties
             this._isCalibrating = false;
@@ -93,8 +109,7 @@
             this._suggestedMinDb = -60;
             this._suggestedMaxDb = -20;
 
-            // sample-dedupe guard (leave it even without overlay)
-            this._lastSampleTick = -1;
+
             // ── Easy-Calibrate flags ───────────────────────────────
             this._easyCalibrate = false;   // true while Easy Cal is running
             this._calibrationPhase = 0;      // 0 = quiet, 1 = loud
@@ -134,14 +149,14 @@
             /* dt bookkeeping */
             const dt = this._runtime.dt;
             const dtMs = dt * 1000;
-            const slope = (this._audioLevel - this._previousLevel) / dtSeconds;
             /* 500 ms start-up delay to ignore init noise */
             if (!this._isReadyForAudioCheck) {
                 this._initializationTimer = Math.max(0, this._initializationTimer - dtMs);
                 if (this._initializationTimer <= 0) {
                     this._isReadyForAudioCheck = true;
                     console.log("[ChromaticEngine] Audio monitoring is now active.");
-                    this._wasAboveThreshold = true;          // block first rise
+                    // Set to current state instead of hardcoding true
+                    this._wasAboveThreshold = (this._audioLevel > (this._audioThreshold + 1));
                 }
                 return;
             }
@@ -151,7 +166,7 @@
             const now = performance.now();
 
             // ── FastTrigger & Soft Debounce (v1.5) ────────────────────
-            const slopeTrigger = this._useSlopeDetection && slope > this._slopeThreshold;
+            const slopeTrigger = this._useSlopeDetection && this._currentSlope > this._slopeThreshold;
             const fastBypass = this._fastTriggerMode && slopeTrigger;
             const timeSinceLast = now - this._lastTriggerTime;
             let debounceLocked = timeSinceLast < this._debounceMs;
@@ -160,7 +175,7 @@
                 debounceLocked = false;
             const hitNow = (isAboveThreshold || slopeTrigger) && !this._wasAboveThreshold;
             if (hitNow && (!debounceLocked || fastBypass)) {
-                this._lastInputSlope = slope;
+                this._lastInputSlope = this._currentSlope;
                 this._lastInputIsFlam = this._pendingFlam ? 1 : 0;
                 this._pendingFlam = false;
 
@@ -183,7 +198,7 @@
                 this._inputHistory.push({
                     time: now,
                     volume: this._audioLevel,
-                    sustained: false,
+                    sustained: this._sustainedActive,
                     timeSinceLast: this._inputHistory.length > 0 ?
                         now - this._inputHistory[this._inputHistory.length - 1].time :
                         -1,
@@ -206,10 +221,10 @@
             // ───────────────────────────────────────────────────────────
 
             /* remember state for next frame */
-            this._wasAboveThreshold = isAbove;
+            this._wasAboveThreshold = isAboveThreshold;
 
             /* sustained-input timers */
-            if (isAbove) {
+            if (isAboveThreshold) {
                 this._sustainedInputTimer += dtMs;
                 this._sustainedGraceTimer = this._sustainedGraceDuration;
             }
@@ -240,7 +255,7 @@
 
             this._updateSmoothing();
             this._updateCalibration();
-            this._adaptiveThresholdUpdate(dt);
+            this._adaptiveThresholdUpdate(dtMs);
 
         }
 
@@ -383,7 +398,7 @@
             }
 
             this._isCalibrating = false;
-            this._phase = "idle";
+
 
             // fall-backs if user ignored instructions
             const qArr = this._quietSamples.length ? this._quietSamples : this._calibrationSamples;
@@ -399,6 +414,12 @@
             this._suggestedMaxDb = this._peakLevel;
 
             this._trigger(C3.Plugins.Chromatic_ChromaticEngine.Cnds.OnCalibrationComplete);
+            // Reset state for clean start
+            this._wasAboveThreshold = false;
+            this._lastTriggerTime = 0;
+            this._pendingFlam = false;
+            this._sustainedInputTimer = 0;
+            this._sustainedGraceTimer = 0;
         }
 
 
@@ -409,10 +430,10 @@
         }
 
         _getVolumeBand() {
-            const normalized = this._getNormalizedVolume();
-            if (normalized < 0.1) return "silent";
-            if (normalized < 0.3) return "quiet";
-            if (normalized < 0.7) return "medium";
+            const level = this._audioLevel;
+            if (level < this._quietThreshold) return "silent";
+            if (level < this._mediumThreshold) return "quiet";
+            if (level < this._loudThreshold) return "medium";
             return "loud";
         }
 
@@ -456,6 +477,6 @@
         }
 
         _loadFromJson(o) { }
-        
+
     };
 }

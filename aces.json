@@ -476,6 +476,12 @@
 				"expressionName": "GetLatencyOffset",
 				"returnType": "number",
 				"params": []
+			},
+			{
+				"id": "get-detection-mode",
+				"expressionName": "GetDetectionMode",
+				"returnType": "string",
+				"params": []
 			}
 		]
 	},
@@ -833,6 +839,18 @@
 			{
 				"id": "get-current-slope",
 				"expressionName": "GetCurrentSlope",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-debounce-time",
+				"expressionName": "GetDebounceTime",
+				"returnType": "number",
+				"params": []
+			},
+			{
+				"id": "get-last-trigger-time",
+				"expressionName": "GetLastTriggerTime",
 				"returnType": "number",
 				"params": []
 			}

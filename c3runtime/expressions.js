@@ -49,7 +49,7 @@
 			return this._sustainedInputTimer;
 		},
 		IsSustainedInput() {
-			return this._sustainedInputTimer >= this._sustainedThresholdMs;
+			return (this._sustainedInputTimer >= this._sustainedThresholdMs) ? 1 : 0;
 		},
 		GetLastInputVolume() {
 			return this._lastInputVolume;
@@ -154,6 +154,31 @@
 
 		GetLastInputIsFlam() {
 			return this._lastInputIsFlam || 0;
+		},
+		// ADD BEFORE THE CLOSING };
+		GetInputHistoryTimeSinceLast(index) {
+			if (index < 0 || index >= this._inputHistory.length) return -1;
+			return this._inputHistory[index].timeSinceLast || -1;
+		},
+		GetInputHistoryIsSustained(index) {
+			if (index < 0 || index >= this._inputHistory.length) return 0;
+			return this._inputHistory[index].sustained ? 1 : 0;
+		},
+		GetCurrentLevel() {
+			return this._audioLevel || -60;
+		},
+		GetCurrentThreshold() {
+			return this._audioThreshold || -40;
+		},
+		GetDetectionMode() {
+			return this._detectionMode || "standard";
+		},
+		GetDebounceTime() {
+			return this._debounceMs || 120;
+		},
+		GetLastTriggerTime() {
+			if (this._lastTriggerTime === 0) return -1;
+			return performance.now() - this._lastTriggerTime;
 		}
 	};
 }
