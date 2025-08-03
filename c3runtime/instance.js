@@ -55,7 +55,7 @@
             this._runtime = this.runtime;
             this._version = "1.0.0.0";
             this._chart = null;
-            this._audioThreshold = -40;
+            this._audioThreshold = -20;
             this._audioLevel = -60;
             this._wasAboveThreshold = false;
             this._initializationTimer = 100; // Minimal 100ms startup delay
