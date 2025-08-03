@@ -31,7 +31,7 @@
 
             this._previousLevel = -100;  // Last frame's audio level
             this._slopeThreshold = 15;   // dB/second rise to trigger
-            this._slopeHistory = [];     // Recent slopes for smoothing
+            this._slopeHistory = new Array(this._slopeHistorySize).fill(0);     // Recent slopes for smoothing
             this._slopeHistorySize = 3;  // Average over 3 frames
             this._useSlopeDetection = false;  // Feature flag
             this._currentSlope = 0;       // Current calculated slope
@@ -158,7 +158,8 @@
                     this._isReadyForAudioCheck = true;
                     this._initializationCompleteTime = performance.now();
                     this._wasAboveThreshold = false; // Ensure clean state
-                    console.log("[ChromaticEngine] Audio monitoring is now active. Waiting 1s before allowing triggers.");
+                    console.log("🎵 Chromatic Engine v1.0.0 initialized - Let's make some music!");
+                    console.log("[ChromaticEngine] Audio monitoring is now active. Waiting 0.5s before allowing triggers.");
                 }
                 return;
             }
@@ -177,7 +178,7 @@
                 debounceLocked = false;
             // Add a minimum time before first trigger to prevent startup false positives
             // In the _tick() method, around line 135-180
-            const hasBeenActiveEnough = (now - this._initializationCompleteTime) > 100; // Minimal 100ms after init
+            const hasBeenActiveEnough = (now - this._initializationCompleteTime) > 200; // Minimal 200ms after init
             const hitNow = (isAboveThreshold || slopeTrigger) && !this._wasAboveThreshold;
 
             if (hitNow && (!debounceLocked || fastBypass) && hasBeenActiveEnough) {
@@ -187,7 +188,7 @@
                 this._pendingFlam = false;
 
                 /* bookkeeping for expressions */
-                this._lastInputTime = now;
+                this._lastInputTime = now - this._latencyOffset;
                 this._lastInputVolume = this._audioLevel;
 
                 this._inputTimeHistory.push(now);

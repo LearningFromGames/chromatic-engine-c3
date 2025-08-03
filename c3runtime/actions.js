@@ -101,7 +101,7 @@
                 /* === AUTO-DEBOUNCE === */
                 if (this._debounceMode === "auto"
                     && this._chart?.timing?.timingPoints?.length) {
-                    const bpm = this._chart.timing.timingPoints[0].bpm;
+                    const bpm = this._chart.timing.timingPoints[0].bpm || 120;
                     this._debounceMs = this._computeDebounceFromBpm(bpm);
                     console.log(`[ChromaticEngine] Auto-set debounce to ${this._debounceMs} ms (BPM ${bpm})`);
                 }

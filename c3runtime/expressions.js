@@ -24,8 +24,9 @@
 			return "";
 		},
 		GetBPM() {
-			if (this._chart && this._chart.timing && this._chart.timing.timingPoints.length > 0) return this._chart.timing.timingPoints[0].bpm;
-			return 0;
+			if (this._chart?.timing?.timingPoints?.[0])
+				return this._chart.timing.timingPoints[0].bpm;
+			return 120; // Safe default
 		},
 		GetTotalNotes() {
 			if (this._chart && this._chart.notes) return this._chart.notes.length;
