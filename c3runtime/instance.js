@@ -13,6 +13,11 @@
             this._lastInputIsFlam = 0;
             this._lastTriggerType = "";
             this._recentLevels = [];
+
+            // Warning system for SetAudioLevel
+            this._lastExternalLevelUpdate = performance.now();
+            this._hasWarnedAboutAudioLevel = false;
+
             // ── v1.5 FLAGS & TUNABLES ─────────────────────────────────
             this._flamWindowMs = DEFAULT_FLAM_WINDOW_MS;
             this._quietTimeMs = DEFAULT_QUIET_TIME_MS;
@@ -151,6 +156,16 @@
             /* dt bookkeeping */
             const dt = this._runtime.dt;
             const dtMs = dt * 1000;
+
+            // Check if SetAudioLevel is being called
+            if (this._isReadyForAudioCheck) {
+                const timeSinceUpdate = performance.now() - this._lastExternalLevelUpdate;
+                if (timeSinceUpdate > 500 && !this._hasWarnedAboutAudioLevel) {
+                    console.warn(`[ChromaticEngine] SetAudioLevel hasn't been called for ${Math.round(timeSinceUpdate)}ms. Did you forget Every Tick → Set Audio Level?`);
+                    this._hasWarnedAboutAudioLevel = true;
+                }
+            }
+
             /* 500 ms start-up delay to ignore init noise */
             if (!this._isReadyForAudioCheck) {
                 this._initializationTimer = Math.max(0, this._initializationTimer - dtMs);

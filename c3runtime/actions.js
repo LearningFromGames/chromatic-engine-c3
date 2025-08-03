@@ -168,6 +168,9 @@
             // Final safety clamp
             this._audioLevel = Math.max(MIN_DBFS, Math.min(0, this._audioLevel));
 
+            this._lastExternalLevelUpdate = performance.now();
+            this._hasWarnedAboutAudioLevel = false;
+
             // Track recent levels for adaptive threshold
             if (this._isReadyForAudioCheck) {
                 this._recentLevels.push(this._audioLevel);
