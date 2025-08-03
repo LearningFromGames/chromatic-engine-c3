@@ -27,8 +27,8 @@
             this._fastTriggerMode = false;
             this._debounceMode = "strict";
             this._latencyOffset = 30;
-            this._adaptiveThreshEnabled = true;
-            this._flamDetectEnabled = true;
+            this._adaptiveThreshEnabled = false;
+            this._flamDetectEnabled = false;
 
             this._pendingFlam = false;  // NEW (for flam pre‑flag)
             this._noiseRecalcTimer = 0;      // NEW (for adaptive threshold)
@@ -193,7 +193,7 @@
                 debounceLocked = false;
             // Add a minimum time before first trigger to prevent startup false positives
             // In the _tick() method, around line 135-180
-            const hasBeenActiveEnough = (now - this._initializationCompleteTime) > 200; // Minimal 200ms after init
+            const hasBeenActiveEnough = (now - this._initializationCompleteTime) > 500; // Minimal 500ms after init
             const hitNow = (isAboveThreshold || slopeTrigger) && !this._wasAboveThreshold;
 
             if (hitNow && (!debounceLocked || fastBypass) && hasBeenActiveEnough) {
