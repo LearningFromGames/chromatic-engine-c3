@@ -9,6 +9,23 @@
 				"description": "The Comprehensive Rhythmic Mic Input Plugin",
 				"help-url": "https://www.chromaticengine.dev",
 				"properties": {
+					"capture-mode": {
+						"name": "Capture mode",
+						"desc": "How audio is captured: Manual (Every Tick), Worklet (automatic), or Auto (tries worklet, falls back)",
+						"items": {
+							"manual": "Manual (Every Tick required)",
+							"worklet": "Worklet (HTTPS only)",
+							"auto": "Auto (recommended)"
+						}
+					},
+					"fft-size": {
+						"name": "FFT size",
+						"desc": "Size of audio analysis window (128-1024). Larger = more accurate but slower"
+					},
+					"post-interval": {
+						"name": "Post interval",
+						"desc": "Samples between updates (64-1024). Lower = more responsive"
+					},
 					"flam-window": {
 						"name": "Flam window (ms)",
 						"desc": "Maximum gap between hits to merge as a flam (10-200)"
@@ -708,22 +725,22 @@
 						"description": "Returns how long (in ms) the current sustained input has lasted.",
 						"translated-name": "GetSustainedInputDuration"
 					},
-                    "is-sustained-input": {
-                        "description": "Returns 1 if input has been sustained for the threshold duration, 0 otherwise.",
-                        "translated-name": "IsSustainedInput"
-                    },
-                    "get-detection-mode": {
-                        "description": "Returns the current detection mode: 'standard', 'percussion', or 'vocal'",
-                        "translated-name": "GetDetectionMode"
-                    },
-                    "get-debounce-time": {
-                        "description": "Returns the current debounce time in milliseconds",
-                        "translated-name": "GetDebounceTime"
-                    },
-                    "get-last-trigger-time": {
-                        "description": "Returns milliseconds since the last trigger, or -1 if never triggered",
-                        "translated-name": "GetLastTriggerTime"
-                    }
+					"is-sustained-input": {
+						"description": "Returns 1 if input has been sustained for the threshold duration, 0 otherwise.",
+						"translated-name": "IsSustainedInput"
+					},
+					"get-detection-mode": {
+						"description": "Returns the current detection mode: 'standard', 'percussion', or 'vocal'",
+						"translated-name": "GetDetectionMode"
+					},
+					"get-debounce-time": {
+						"description": "Returns the current debounce time in milliseconds",
+						"translated-name": "GetDebounceTime"
+					},
+					"get-last-trigger-time": {
+						"description": "Returns milliseconds since the last trigger, or -1 if never triggered",
+						"translated-name": "GetLastTriggerTime"
+					}
 				}
 			}
 		}

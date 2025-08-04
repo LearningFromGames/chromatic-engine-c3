@@ -88,6 +88,7 @@
                 this._smoothingHistory = [];
             }
         },
+
         async LoadChart(chartUrl, tag) {
             const projectFileUrl = await this._runtime.assets.getProjectFileUrl(chartUrl);
             try {
@@ -136,7 +137,14 @@
 
 
         // ── Every-tick audio push (unit-safe) ─────────────────────────────
-        SetAudioLevel(level) {
+SetAudioLevel(level) {
+    // Update the last update time regardless of mode
+    this._lastExternalLevelUpdate = performance.now();
+    this._hasWarnedAboutAudioLevel = false;
+    
+    // Ignore actual level setting if in worklet mode
+    if (this._captureMode === "worklet") return;
+
             const MIN_DBFS = -100;
             const MIN_AMPLITUDE = 1e-5; // This equals -100 dB
 
