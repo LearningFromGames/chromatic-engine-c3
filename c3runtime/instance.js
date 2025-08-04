@@ -8,6 +8,8 @@
     C3.Plugins.Chromatic_ChromaticEngine.Instance = class ChromaticEngineInstance extends globalThis.ISDKInstanceBase {
         constructor() {
             super();
+
+
             // Slope-based onset detection
             this._lastInputSlope = 0;
             this._lastInputIsFlam = 0;
@@ -110,14 +112,9 @@
                 this._noiseSampleMs = DEFAULT_NOISE_SAMPLE_MS;
                 this._typeCutoffHz = DEFAULT_TYPE_CUTOFF_HZ;
             }
-
-            // Initialize worklet properties
-            this._audioContext = null;
-            this._workletNode = null;
-            this._mediaStream = null;
-            // Try to initialize worklet if not manual mode
-            this._workletInitialized = false;
-            this._workletInitPending = (this._captureMode !== "manual");
+            // Initialize message port for DOM communication
+            this._currentRms = 0;
+            this._domPort = null;  // Will be created in _tick() if not manual mode
             // Auto-calibration properties
             this._isCalibrating = false;
             this._calibrationStartTime = 0;
@@ -163,149 +160,59 @@
             this._sustainedActive = false; // true between start & end
             this._recomputeTrendSamples();
             this._setTicking(true);
+            console.log("[ChromaticEngine] Instance created, capture mode:", this._captureMode);
 
         }
 
         _release() {
             super._release();
 
-            // Clean up audio resources
-            if (this._audioContext) {
-                this._audioContext.close();
-            }
-            if (this._mediaStream) {
-                this._mediaStream.getTracks().forEach(track => track.stop());
-            }
-            if (this._workletNode) {
-                this._workletNode.disconnect();
-            }
+
         }
-        async _initializeWorklet() {
-            try {
-                const canWorklet = typeof AudioWorkletNode !== 'undefined';
 
-                if (!canWorklet) {
-                    console.log("[ChromaticEngine] AudioWorklet not available, using manual mode");
-                    this._captureMode = "manual";
-                    return false;
-                }
-
-                this._mediaStream = await navigator.mediaDevices.getUserMedia({
-                    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-                });
-
-                this._audioContext = new AudioContext({ latencyHint: 'interactive' });
-
-                // Inline the worklet code
-                const workletCode = `
-class RMSProcessor extends AudioWorkletProcessor {
-    constructor(options) {
-        super();
-        const opts = options.processorOptions || {};
-        this.fftSize = opts.fftSize || 256;
-        this.hopSize = opts.hopSize || 128;
-        this.buffer = new Float32Array(this.fftSize);
-        this.writeIndex = 0;
-    }
-
-process(inputs, outputs) {
-        const input = inputs[0];
-        // Handle empty inputs (common in first 70 calls)
-        if (!input || !input[0] || input[0].length === 0) {
-            return true; // Keep processor alive
-        }
-        
-        const channelData = input[0];
-        
-        for (let i = 0; i < channelData.length; i++) {
-            this.buffer[this.writeIndex++] = channelData[i];
-            
-            if (this.writeIndex >= this.fftSize) {
-                let sumSquares = 0;
-                for (let j = 0; j < this.fftSize; j++) {
-                    sumSquares += this.buffer[j] * this.buffer[j];
-                }
-                const rms = Math.sqrt(sumSquares / this.fftSize);
-                
-                this.port.postMessage({ rms: rms });
-                
-                this.writeIndex -= this.hopSize;
-                if (this.writeIndex > 0) {
-                    for (let j = 0; j < this.writeIndex; j++) {
-                        this.buffer[j] = this.buffer[j + this.hopSize];
-                    }
-                }
-            }
-        }
-        
-        return true;
-    }
-}
-
-registerProcessor('rms-processor', RMSProcessor);`;
-
-                const blob = new Blob([workletCode], { type: 'application/javascript' });
-                const workletUrl = URL.createObjectURL(blob);
-
-                await this._audioContext.audioWorklet.addModule(workletUrl);
-
-                // Clean up the blob URL
-                URL.revokeObjectURL(workletUrl);
-
-                const source = this._audioContext.createMediaStreamSource(this._mediaStream);
-                this._workletNode = new AudioWorkletNode(this._audioContext, 'rms-processor', {
-                    processorOptions: { fftSize: this._fftSize, hopSize: this._postInterval }
-                });
-
-                source.connect(this._workletNode);
-                // CRITICAL: Must connect to destination for processing to work!
-                this._workletNode.connect(this._audioContext.destination);
-
-                this._workletNode.port.onmessage = (event) => {
-                    const { rms } = event.data;
-                    const db = rms > 0 ? 20 * Math.log10(rms) : -100;
-                    this._audioLevel = Math.max(-100, Math.min(0, db));
-                    this._lastExternalLevelUpdate = performance.now();
-
-                    if (this._isReadyForAudioCheck) {
-                        this._recentLevels.push(this._audioLevel);
-                        if (this._recentLevels.length > 100) this._recentLevels.shift();
-                    }
-
-                    if (this._isCalibrating && this._isReadyForAudioCheck) {
-                        this._calibrationSamples.push(this._audioLevel);
-
-                        if (this._easyCalibrate) {
-                            (this._calibrationPhase === 0 ? this._quietSamples : this._loudSamples)
-                                .push(this._audioLevel);
-                        }
-                    }
-                };
-
-                this._captureMode = "worklet";
-                console.log("[ChromaticEngine] Running in worklet mode - no Every Tick needed!");
-                return true;
-
-            } catch (error) {
-                console.warn("[ChromaticEngine] Worklet failed, using manual mode:", error);
-                this._captureMode = "manual";
-                return false;
-            }
-        }
         _tick() {
+            // Add one-time debug log
+            if (!this._hasLoggedTick) {
+                console.log("[ChromaticEngine] First tick, capture mode:", this._captureMode);
+                this._hasLoggedTick = true;
+            }
+
             if (this._isPaused)
                 return;
 
 
-            // Initialize worklet on first tick if needed
-            if (this._workletInitPending && !this._workletInitialized) {
-                this._workletInitPending = false;
-                this._initializeWorklet().then(success => {
-                    this._workletInitialized = success;
-                    if (!success) {
-                        console.log("[ChromaticEngine] Worklet failed, using manual mode");
+            // Initialize DOM port on first tick if needed
+            if (!this._domPort && this._captureMode !== "manual") {
+                try {
+                    const port = this._runtime.GetDOMMessagePort("ChromaticLevel");
+                    if (port) {
+                        port.onmessage = e => {
+                            if (e.data && e.data.rms !== undefined) {
+                                const rms = e.data.rms;
+                                const db = rms > 0 ? 20 * Math.log10(rms) : -100;
+                                this._audioLevel = Math.max(-100, Math.min(0, db));
+                                this._lastExternalLevelUpdate = performance.now();
+
+                                if (this._isReadyForAudioCheck) {
+                                    this._recentLevels.push(this._audioLevel);
+                                    if (this._recentLevels.length > 100) this._recentLevels.shift();
+                                }
+
+                                if (this._isCalibrating && this._isReadyForAudioCheck) {
+                                    this._calibrationSamples.push(this._audioLevel);
+                                    if (this._easyCalibrate) {
+                                        (this._calibrationPhase === 0 ? this._quietSamples : this._loudSamples)
+                                            .push(this._audioLevel);
+                                    }
+                                }
+                            }
+                        };
+                        this._domPort = port;
+                        console.log("[ChromaticEngine] DOM bridge initialized - automatic audio capture active!");
                     }
-                });
+                } catch (err) {
+                    // Port might not be ready yet, will retry next tick
+                }
             }
             /* dt bookkeeping */
             const dt = this._runtime.dt;

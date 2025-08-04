@@ -19,6 +19,8 @@
 			this._info.SetIsSingleGlobal(true);
 			this._info.SetRuntimeModuleMainScript("c3runtime/main.js");
 
+			this._info.SetDOMSideScripts(["c3runtime/domSide.js"]);
+
 			SDK.Lang.PushContext(".properties");
 
 			this._info.SetProperties([

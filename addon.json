@@ -1,6 +1,5 @@
 ﻿{
 	"$schema": "../plugin.addon.schema.json",
-
 	"is-c3-addon": true,
 	"sdk-version": 2,
 	"min-construct-version": "r401",
@@ -13,10 +12,10 @@
 	"documentation": "https://www.learningfromgames.com/chromatic-engine-documentation",
 	"description": "The core engine for The Chromatic Lands.",
 	"editor-scripts": [
-						"plugin.js",
-						"type.js",
-						"instance.js"
-					],
+		"plugin.js",
+		"type.js",
+		"instance.js"
+	],
 	"file-list": [
 		"c3runtime/main.js",
 		"c3runtime/plugin.js",
@@ -25,6 +24,8 @@
 		"c3runtime/conditions.js",
 		"c3runtime/actions.js",
 		"c3runtime/expressions.js",
+		"c3runtime/audio-level-processor.js",
+		"c3runtime/domSide.js",
 		"lang/en-US.json",
 		"aces.json",
 		"addon.json",
