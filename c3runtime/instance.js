@@ -180,6 +180,7 @@
                 this._workletNode.disconnect();
             }
         }
+        
         async _initializeWorklet() {
             try {
                 const canWorklet = typeof AudioWorkletNode !== 'undefined';
@@ -638,7 +639,12 @@ registerProcessor('rms-processor', RMSProcessor);`;
                 this._noiseRecalcTimer = 0;
             }
         }
-
+_computeDebounceFromBpm(bpm) {
+    // Convert BPM to milliseconds between beats
+    // Using 1/8th note as minimum debounce interval
+    const msPerBeat = 60000 / bpm;
+    return Math.max(20, Math.min(300, msPerBeat / 8));
+}
         // Add this helper method too (as a class method)
         _median(arr) {
             if (arr.length === 0) return 0;
