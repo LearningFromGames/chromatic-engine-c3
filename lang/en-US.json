@@ -7,7 +7,7 @@
 			"chromatic_chromaticengine": {
 				"name": "Chromatic Engine",
 				"description": "The Comprehensive Rhythmic Mic Input Plugin",
-				"help-url": "https://www.chromaticengine.dev",
+				"help-url": "https://www.chromaticengine.dev/docs/",
 				"properties": {
 					"capture-mode": {
 						"name": "Capture mode",

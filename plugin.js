@@ -14,7 +14,7 @@
 			this._info.SetName(globalThis.lang(".name"));
 			this._info.SetDescription(globalThis.lang(".description"));
 			this._info.SetCategory(PLUGIN_CATEGORY);
-			this._info.SetAuthor("Jason Berman, GolemGPT o3Pro, Maestro Claude Opus 4, and Benji the Lead Developer [gemini pro 2.5 deep thinking]");
+			this._info.SetAuthor("Mr. B from Learning From Games, GolemGPT o3Pro, Maestro Claude Opus 4, and Benji the Lead Developer [gemini pro 2.5 deep thinking]");
 			this._info.SetHelpUrl(globalThis.lang(".help-url"));
 			this._info.SetIsSingleGlobal(true);
 			this._info.SetRuntimeModuleMainScript("c3runtime/main.js");
